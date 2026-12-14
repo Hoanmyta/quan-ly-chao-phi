@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản lý Chào phí – Cấp đơn – Bồi thường</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{
+  --bg:#f4f6f9; --surface:#fff; --line:#e3e7ee; --line-2:#cfd6e0;
+  --text:#191919; --text-2:#5f6670; --brand:#0b4f9c; --brand-2:#e8f0fb;
+  --series-1:#257de0; --series-2:#f47230;
+  --good:#0a7d22; --good-bg:#e6f4e9; --warn:#a15c00; --warn-bg:#fff3dd; --bad:#c62828; --bad-bg:#fde8e8;
+  --info:#1f5fae; --info-bg:#e6effa; --mute:#5f6670; --mute-bg:#eef0f3;
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{background:var(--brand);color:#fff;padding:10px 18px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+header h1{font-size:17px;margin:0;font-weight:600;flex:1 1 auto}
+header label{font-size:12px;opacity:.9;display:flex;align-items:center;gap:6px}
+header select{min-width:120px}
+.hbtn{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.hbtn:hover{background:rgba(255,255,255,.25)}
+nav{display:flex;gap:2px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:12px 16px;font-size:14px;color:var(--text-2);border-bottom:3px solid transparent;border-radius:0;cursor:pointer}
+nav button.active{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+main{padding:16px 18px 40px}
+section{display:none} section.active{display:block}
+button,select,input,textarea{font:inherit}
+button{cursor:pointer;border-radius:6px;padding:6px 12px;border:1px solid var(--line-2);background:#fff;color:var(--text)}
+button:hover{border-color:var(--brand)}
+button.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+button.primary:hover{background:#093f7d}
+button.danger{color:var(--bad);border-color:#f0c4c4}
+button.sm{padding:2px 8px;font-size:12px}
+select,input,textarea{border:1px solid var(--line-2);border-radius:6px;padding:5px 8px;background:#fff;color:var(--text)}
+textarea{width:100%;resize:vertical}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.toolbar .grow{flex:1}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.card .k{font-size:12px;color:var(--text-2)}
+.card .v{font-size:22px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+.card .s{font-size:12px;color:var(--text-2)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.panel h3{margin:0 0 8px;font-size:15px}
+.panel .note{font-size:12px;color:var(--text-2);margin:6px 0 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(480px,1fr));gap:14px}
+.tablewrap{overflow:auto;max-height:68vh;border:1px solid var(--line);border-radius:8px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;white-space:nowrap}
+th{background:#f7f9fc;position:sticky;top:0;z-index:1;font-weight:600;color:#333;font-size:12px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td.wrap{white-space:normal;min-width:180px;max-width:320px}
+tr:hover td{background:#fafcff}
+tr.total td{font-weight:600;background:#f7f9fc}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.b-good{color:var(--good);background:var(--good-bg)} .b-warn{color:var(--warn);background:var(--warn-bg)}
+.b-bad{color:var(--bad);background:var(--bad-bg)} .b-info{color:var(--info);background:var(--info-bg)} .b-mute{color:var(--mute);background:var(--mute-bg)}
+select.status{font-size:12px;padding:2px 4px}
+.muted{color:var(--text-2)} .small{font-size:12px}
+.empty{padding:30px;text-align:center;color:var(--text-2)}
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(15,25,40,.45);display:none;align-items:flex-start;justify-content:center;z-index:50;overflow:auto;padding:30px 10px}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:12px;width:min(980px,100%);box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.modal-h{padding:12px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center}
+.modal-h h2{font-size:16px;margin:0;flex:1}
+.modal-b{padding:14px 18px;max-height:72vh;overflow:auto}
+.modal-f{padding:10px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
+.form{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 12px}
+.form .f{display:flex;flex-direction:column;gap:3px}
+.form .f.w2{grid-column:span 2} .form .f.w4{grid-column:1/-1}
+.form label{font-size:12px;color:var(--text-2)}
+.form input,.form select,.form textarea{width:100%}
+.form .filled{background:#fffbe6;border-color:#e6c200}
+.calc{font-size:12px;color:var(--info);margin-top:2px}
+.banner{padding:8px 12px;border-radius:8px;margin-bottom:12px;font-size:13px}
+.banner.ok{background:var(--good-bg);color:#0b5a1c} .banner.warn{background:var(--warn-bg);color:#6b3e00}
+.dropzone{border:2px dashed var(--line-2);border-radius:10px;padding:14px;text-align:center;color:var(--text-2);margin-bottom:10px}
+.dropzone.over{border-color:var(--brand);background:var(--brand-2)}
+/* chart */
+.chart-legend{display:flex;gap:16px;font-size:12px;color:var(--text-2);margin-bottom:4px}
+.chart-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.chart{position:relative}
+.chart svg{width:100%;height:auto;display:block}
+.tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line-2);border-radius:8px;padding:6px 10px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:none;white-space:nowrap;z-index:5}
+.toast{position:fixed;right:18px;bottom:18px;background:#1f2933;color:#fff;padding:10px 14px;border-radius:8px;font-size:13px;display:none;z-index:60;max-width:420px}
+@media (max-width:760px){.form{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Quản lý Chào phí · Cấp đơn · Bồi thường</h1>
+  <label>Nhóm KH <select id="gKH"></select></label>
+  <label>Năm UY <select id="gUY"></select></label>
+  <label>Đơn vị <select id="gUnit">
+    <option value="1">VNĐ</option><option value="1000000">Triệu</option><option value="1000000000">Tỷ</option>
+  </select></label>
+  <button class="hbtn" id="btnImport" title="Nhập file Excel (file xuất từ công cụ, hoặc file theo dõi cũ có sheet Detail)">⬆ Nhập Excel</button>
+  <button class="hbtn" id="btnExport">⬇ Xuất Excel</button>
+  <button class="hbtn" id="btnMore" title="Khác">⋯</button>
+  <input type="file" id="fileImport" accept=".xlsx,.xls,.xlsm" hidden multiple>
+</header>
+<nav>
+  <button data-tab="offers" class="active">1. Chào phí &amp; Cấp đơn</button>
+  <button data-tab="claims">2. Bồi thường</button>
+  <button data-tab="overview">3. Tổng quan</button>
+</nav>
+<main>
+  <!-- ======= TAB 1 ======= -->
+  <section id="tab-offers" class="active">
+    <div class="toolbar">
+      <button class="primary" id="btnTicket">＋ Thêm từ Ticket</button>
+      <button id="btnAddOffer">＋ Thêm thủ công</button>
+      <span class="grow"></span>
+      <select id="fStatus"></select>
+      <input id="fSearch" placeholder="Tìm: đối tượng, mã Ilead, số HĐ, NĐBH…" style="width:280px">
+    </div>
+    <div class="cards" id="offerCards"></div>
+    <div class="tablewrap"><table id="offerTable"></table></div>
+  </section>
+
+  <!-- ======= TAB 2 ======= -->
+  <section id="tab-claims">
+    <div class="toolbar">
+      <button class="primary" id="btnAddClaim">＋ Thêm vụ bồi thường</button>
+      <span class="grow"></span>
+      <select id="fClaimStatus"></select>
+      <input id="fClaimSearch" placeholder="Tìm: đối tượng, HSBT, nguyên nhân…" style="width:260px">
+    </div>
+    <div class="cards" id="claimCards"></div>
+    <div class="tablewrap"><table id="claimTable"></table></div>
+  </section>
+
+  <!-- ======= TAB 3 ======= -->
+  <section id="tab-overview">
+    <div class="cards" id="ovCards"></div>
+    <div class="panel">
+      <h3>Phí PTI và Bồi thường PTI theo năm UY</h3>
+      <div class="chart-legend"><span><i style="background:var(--series-1)"></i>Phí PTI (đơn đã cấp)</span><span><i style="background:var(--series-2)"></i>Bồi thường PTI (Paid + Ước)</span></div>
+      <div class="chart" id="ovChart"></div>
+    </div>
+    <div class="panel"><h3>Xu hướng theo năm UY</h3><div class="tablewrap" style="max-height:none"><table id="ovUY"></table></div>
+      <p class="note">LR = Tổng BT PTI (Paid + Ước) / Phí PTI của đơn đã cấp. Win rate = Đã cấp đơn / (Đã cấp đơn + Fail + Không chào nữa). Năm UY chưa kết thúc: tổn thất chưa báo đủ, LR chưa phản ánh đầy đủ.</p></div>
+    <div class="grid2">
+      <div class="panel"><h3>Theo Nhóm khách hàng</h3><div class="tablewrap" style="max-height:none"><table id="ovKH"></table></div></div>
+      <div class="panel"><h3>Theo Nhóm dự án</h3><div class="tablewrap" style="max-height:none"><table id="ovNhom"></table></div></div>
+      <div class="panel"><h3>Theo loại hình (LHBH)</h3><div class="tablewrap" style="max-height:none"><table id="ovLH"></table></div></div>
+      <div class="panel"><h3>Theo vai trò PTI (Leader / Follow)</h3><div class="tablewrap" style="max-height:none"><table id="ovRole"></table></div></div>
+    </div>
+    <div class="panel"><h3>Lý do Win / Fail</h3><div class="tablewrap" style="max-height:340px"><table id="ovReason"></table></div></div>
+    <div class="panel"><h3>Chi tiết theo dự án (đơn đã cấp)</h3><div class="tablewrap"><table id="ovProj"></table></div>
+      <p class="note">LR 100% đơn = Tổng BT 100% / Phí 100%. LR PTI = BT PTI / Phí PTI.</p></div>
+  </section>
+</main>
+
+<div class="modal-bg" id="modalBg"><div class="modal">
+  <div class="modal-h"><h2 id="modalTitle"></h2><button class="sm" id="modalX">✕</button></div>
+  <div class="modal-b" id="modalBody"></div>
+  <div class="modal-f" id="modalFoot"></div>
+</div></div>
+<div class="tip" id="tip"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   CẤU HÌNH & DỮ LIỆU
+   ========================================================= */
+const STORE_KEY = 'pti_chaophi_v1';
+const STATUSES = ['Đang chào','PTI đã duyệt','Đã cấp đơn','Fail','Không chào nữa'];
+const WIN = 'Đã cấp đơn';
+const LOST = ['Fail','Không chào nữa'];
+const STATUS_CLS = {'Đang chào':'b-info','PTI đã duyệt':'b-warn','Đã cấp đơn':'b-good','Fail':'b-bad','Không chào nữa':'b-mute'};
+const LHBH = ['PAR','CAR','EAR','CECR','CPM','BI','PL','MB','EEI','Fire','DBB','Khác'];
+const LHBH_NAME = {PAR:'PAR – Mọi rủi ro tài sản',CAR:'CAR – Xây dựng',EAR:'EAR – Lắp đặt',CECR:'CECR – Công trình dân dụng đã hoàn thành',CPM:'CPM – Máy móc thiết bị chủ thầu',BI:'BI – Gián đoạn kinh doanh',PL:'PL – Trách nhiệm công cộng',MB:'MB – Đổ vỡ máy móc',EEI:'EEI – Thiết bị điện tử',Fire:'Fire – Cháy nổ',DBB:'DBB – Mua lại MKT (Buyback)','Khác':'Khác'};
+const CLAIM_STATUS = ['Ước','Paid','Từ chối'];
+const CLAIM_CLS = {'Ước':'b-warn','Paid':'b-good','Từ chối':'b-mute'};
+
+let DB = {offers:[], claims:[]};
+let UI = {tab:'offers', kh:'', uy:'', unit:1, fStatus:'', fClaimStatus:''};
+
+function load(){
+  try{ const d = JSON.parse(localStorage.getItem(STORE_KEY)||'null'); if(d && d.offers) DB = d; }catch(e){}
+  try{ Object.assign(UI, JSON.parse(localStorage.getItem(STORE_KEY+'_ui')||'{}')); }catch(e){}
+}
+function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }
+function saveUI(){ localStorage.setItem(STORE_KEY+'_ui', JSON.stringify(UI)); }
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+
+/* =========================================================
+   TIỆN ÍCH
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = v => (typeof v === 'number' && isFinite(v)) ? v : 0;
+const has = v => v !== null && v !== undefined && v !== '';
+function fmtMoney(v){
+  if(!has(v)) return '';
+  const u = UI.unit, d = u >= 1e9 ? 2 : (u >= 1e6 ? 1 : 0);
+  return (v/u).toLocaleString('vi-VN',{minimumFractionDigits:d, maximumFractionDigits:d});
+}
+const fmtInt = v => has(v) ? Math.round(v).toLocaleString('vi-VN') : '';
+function fmtPct(v, d=1){ return (has(v) && isFinite(v)) ? (v*100).toLocaleString('vi-VN',{maximumFractionDigits:d, minimumFractionDigits:d})+'%' : '–'; }
+function fmtNumRaw(v){ return has(v) ? String(+(+v).toPrecision(12)) : ''; }
+function fmtDate(s){ if(!s) return ''; const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s); return m ? `${m[3]}/${m[2]}/${m[1]}` : String(s); }
+function unitLabel(){ return UI.unit==1?'VNĐ':UI.unit==1e6?'triệu VNĐ':'tỷ VNĐ'; }
+function noAccent(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase(); }
+
+/** Số tiền: hiểu được 9.483.752.491 | 8,430,002,213,788 | 1234567,5 | 1.5e9 */
+function parseMoney(s){
+  if(typeof s === 'number') return s;
+  s = String(s ?? '').replace(/[\s₫đ]|VNĐ|VND|đồng/gi,'').trim();
+  if(!s) return null;
+  if(/^-?\d{1,3}([.,]\d{3})+$/.test(s)) return +s.replace(/[.,]/g,'');
+  if(s.includes('.') && s.includes(',')){
+    s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g,'').replace(',','.') : s.replace(/,/g,'');
+  } else s = s.replace(',','.');
+  const n = parseFloat(s); return isFinite(n) ? n : null;
+}
+/** Số thường / phần trăm: dấu phẩy hoặc chấm đều là thập phân */
+function parseNum(s){
+  if(typeof s === 'number') return s;
+  s = String(s ?? '').replace(/[\s%]/g,'').replace(',','.');
+  if(!s) return null; const n = parseFloat(s); return isFinite(n) ? n : null;
+}
+function excelSerialToISO(n){ const d = new Date(Math.round((n - 25569) * 864e5)); return d.toISOString().slice(0,10); }
+function parseDate(v){
+  if(!has(v)) return '';
+  if(v instanceof Date) return isNaN(v) ? '' : new Date(v.getTime()-v.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  if(typeof v === 'number') return v > 20000 && v < 80000 ? excelSerialToISO(v) : '';
+  const s = String(v).trim();
+  let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s); if(m) return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+  m = /(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/.exec(s); if(m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+  if(/^\d{5}$/.test(s)) return excelSerialToISO(+s);
+  return s; // giữ nguyên văn bản nếu không hiểu
+}
+function toast(msg, ms=3500){ const t=$('#toast'); t.textContent=msg; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none', ms); }
+
+/* =========================================================
+   TÍNH TOÁN
+   ========================================================= */
+const phiPTI = o => num(o.phi) * num(o.tyLe);
+const offerById = id => DB.offers.find(o => o.id === id);
+function claimPTI(c, o){
+  if(c.tinhTrang === 'Từ chối') return 0;
+  if(has(c.lossPTI)) return num(c.lossPTI);
+  o = o || offerById(c.offerId); return num(c.loss100) * num(o ? o.tyLe : 0);
+}
+function claim100(c){ return c.tinhTrang === 'Từ chối' ? 0 : num(c.loss100); }
+function claimsOf(o){ return DB.claims.filter(c => c.offerId === o.id); }
+
+function inScope(o, ignoreUY){
+  if(UI.kh && o.nhomKH !== UI.kh) return false;
+  if(!ignoreUY && UI.uy && String(o.uy) !== String(UI.uy)) return false;
+  return true;
+}
+/** Tổng hợp một tập bản chào */
+function agg(rows){
+  const r = {n:rows.length, win:0, lost:0, open:0, phiChao:0, nIss:0, phi100:0, phiPTI:0, btPaid:0, btUoc:0, bt100:0, nClaim:0};
+  for(const o of rows){
+    if(o.trangThai === WIN) r.win++; else if(LOST.includes(o.trangThai)) r.lost++; else r.open++;
+    r.phiChao += num(o.phi);
+    if(o.trangThai !== WIN) continue;
+    r.nIss++; r.phi100 += num(o.phi); r.phiPTI += phiPTI(o);
+    for(const c of claimsOf(o)){
+      r.nClaim++; const v = claimPTI(c,o); r.bt100 += claim100(c);
+      if(c.tinhTrang === 'Paid') r.btPaid += v; else if(c.tinhTrang === 'Ước') r.btUoc += v;
+    }
+  }
+  r.bt = r.btPaid + r.btUoc;
+  r.lr = r.phiPTI ? r.bt / r.phiPTI : null;
+  r.lr100 = r.phi100 ? r.bt100 / r.phi100 : null;
+  r.tgbq = r.phi100 ? r.phiPTI / r.phi100 : null;
+  r.winRate = (r.win + r.lost) ? r.win / (r.win + r.lost) : null;
+  return r;
+}
+function groupBy(rows, keyFn){
+  const m = new Map(); for(const o of rows){ const k = keyFn(o); if(!m.has(k)) m.set(k, []); m.get(k).push(o); } return m;
+}
+function lrBadge(lr){
+  if(lr === null || !isFinite(lr)) return '<span class="muted">–</span>';
+  const cls = lr >= 1 ? 'b-bad' : lr >= .6 ? 'b-warn' : 'b-good';
+  const ic = lr >= 1 ? '▲' : lr >= .6 ? '●' : '✓';
+  return `<span class="badge ${cls}" title="${lr>=1?'LR ≥ 100%':lr>=.6?'LR ≥ 60%':'LR < 60%'}">${ic} ${fmtPct(lr)}</span>`;
+}
+const statusBadge = s => `<span class="badge ${STATUS_CLS[s]||'b-mute'}">${esc(s||'(trống)')}</span>`;
+
+/* =========================================================
+   BỘ LỌC CHUNG
+   ========================================================= */
+function refreshGlobalFilters(){
+  const khs = [...new Set(DB.offers.map(o => o.nhomKH).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi'));
+  const uys = [...new Set(DB.offers.map(o => o.uy).filter(has).map(String))].sort().reverse();
+  if(UI.kh && !khs.includes(UI.kh)) UI.kh = '';
+  if(UI.uy && !uys.includes(String(UI.uy))) UI.uy = '';
+  $('#gKH').innerHTML = `<option value="">Tất cả</option>` + khs.map(k => `<option ${k===UI.kh?'selected':''}>${esc(k)}</option>`).join('');
+  $('#gUY').innerHTML = `<option value="">Tất cả</option>` + uys.map(k => `<option ${k===String(UI.uy)?'selected':''}>${esc(k)}</option>`).join('');
+  $('#gUnit').value = String(UI.unit);
+  $('#fStatus').innerHTML = `<option value="">Mọi trạng thái</option>` + STATUSES.map(s => `<option ${s===UI.fStatus?'selected':''}>${s}</option>`).join('');
+  $('#fClaimStatus').innerHTML = `<option value="">Mọi tình trạng BT</option>` + CLAIM_STATUS.map(s => `<option ${s===UI.fClaimStatus?'selected':''}>${s}</option>`).join('');
+  // datalists cho form
+  let dl = document.getElementById('dl-nhomKH'); if(!dl){ dl = document.createElement('datalist'); dl.id='dl-nhomKH'; document.body.appendChild(dl); }
+  dl.innerHTML = khs.map(k => `<option value="${esc(k)}">`).join('');
+  let dl2 = document.getElementById('dl-nhom'); if(!dl2){ dl2 = document.createElement('datalist'); dl2.id='dl-nhom'; document.body.appendChild(dl2); }
+  dl2.innerHTML = [...new Set(DB.offers.map(o=>o.nhom).filter(Boolean))].sort().map(k => `<option value="${esc(k)}">`).join('');
+  let dl3 = document.getElementById('dl-reason'); if(!dl3){ dl3 = document.createElement('datalist'); dl3.id='dl-reason'; document.body.appendChild(dl3); }
+  dl3.innerHTML = [...new Set(DB.offers.map(o=>o.lyDo).filter(Boolean))].slice(0,60).map(k => `<option value="${esc(k)}">`).join('');
+}
+function renderAll(){ refreshGlobalFilters(); renderOffers(); renderClaims(); renderOverview(); }
+
+/* =========================================================
+   TAB 1 – CHÀO PHÍ & CẤP ĐƠN
+   ========================================================= */
+function filteredOffers(){
+  const q = noAccent($('#fSearch').value.trim());
+  return DB.offers.filter(o => inScope(o) && (!UI.fStatus || o.trangThai === UI.fStatus) &&
+    (!q || noAccent([o.doiTuong,o.maIlead,o.soHD,o.tenNDBH,o.nhom,o.lhbh,o.lyDo,o.nhomKH].join(' ')).includes(q)))
+    .sort((a,b) => (num(+b.uy) - num(+a.uy)) || String(b.tuNgay||'').localeCompare(String(a.tuNgay||'')) || String(a.doiTuong).localeCompare(String(b.doiTuong),'vi'));
+}
+function renderOffers(){
+  const rows = filteredOffers(); const a = agg(rows);
+  $('#offerCards').innerHTML = [
+    ['Số dòng bản chào', fmtInt(a.n), `Đang chào/duyệt: ${a.open}`],
+    ['Đã cấp đơn (Win)', fmtInt(a.win), `Fail / dừng: ${a.lost}`],
+    ['Win rate', fmtPct(a.winRate), 'theo số dòng đã có kết quả'],
+    [`Phí 100% đã cấp (${unitLabel()})`, fmtMoney(a.phi100), `Phí chào (mọi trạng thái): ${fmtMoney(a.phiChao)}`],
+    [`Phí PTI đã cấp (${unitLabel()})`, fmtMoney(a.phiPTI), `% tham gia BQ: ${fmtPct(a.tgbq)}`],
+    ['LR PTI', a.lr===null?'–':fmtPct(a.lr), `BT PTI: ${fmtMoney(a.bt)}`],
+  ].map(([k,v,s]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+
+  if(!DB.offers.length){
+    $('#offerTable').innerHTML = `<tr><td class="empty">Chưa có dữ liệu. Bấm <b>＋ Thêm từ Ticket</b> để đọc ticket, hoặc <b>⬆ Nhập Excel</b> để nạp file theo dõi hiện có (sheet Detail).</td></tr>`; return;
+  }
+  const head = `<tr><th>UY</th><th>Nhóm KH</th><th>Mã Ilead</th><th>Đối tượng / Dự án</th><th>Nhóm dự án</th><th>LHBH</th><th>L/F</th><th class="num">% TG</th><th>Hiệu lực</th>
+    <th class="num">STBH</th><th class="num">TLP %</th><th class="num">Phí 100%</th><th class="num">Phí PTI</th><th>Trạng thái</th><th>Lý do Win/Fail</th><th>Số HĐ</th><th class="num">BT PTI</th><th>LR</th><th></th></tr>`;
+  const body = rows.map(o => {
+    const cs = claimsOf(o); const bt = cs.reduce((s,c)=>s+claimPTI(c,o),0);
+    const lr = o.trangThai===WIN && phiPTI(o) ? bt/phiPTI(o) : null;
+    return `<tr data-id="${o.id}">
+      <td>${esc(o.uy)}</td><td>${esc(o.nhomKH)}</td><td class="small">${esc(o.maIlead)}</td>
+      <td class="wrap"><a href="#" data-act="edit">${esc(o.doiTuong||'(chưa đặt tên)')}</a>${o.tenNDBH?`<div class="small muted">${esc(o.tenNDBH)}</div>`:''}</td>
+      <td>${esc(o.nhom)}</td><td>${esc(o.lhbh)}</td><td>${esc(o.vaiTro)}</td><td class="num">${has(o.tyLe)?fmtPct(o.tyLe,0):''}</td>
+      <td class="small">${fmtDate(o.tuNgay)}${o.denNgay?' → '+fmtDate(o.denNgay):''}</td>
+      <td class="num">${fmtMoney(o.stbh)}</td><td class="num">${has(o.tlp)?fmtNumRaw(o.tlp):''}</td>
+      <td class="num">${fmtMoney(o.phi)}</td><td class="num">${o.tyLe?fmtMoney(phiPTI(o)):''}</td>
+      <td><select class="status" data-act="status">${STATUSES.map(s=>`<option ${s===o.trangThai?'selected':''}>${s}</option>`).join('')}</select></td>
+      <td class="wrap small">${esc(o.lyDo)}</td><td class="small">${esc(o.soHD)}</td>
+      <td class="num">${cs.length?fmtMoney(bt)+` <span class="small muted">(${cs.length} vụ)</span>`:''}</td><td>${lr===null?'':lrBadge(lr)}</td>
+      <td><button class="sm" data-act="claim" title="Thêm vụ bồi thường">＋BT</button> <button class="sm" data-act="dup" title="Nhân bản (thêm LHBH khác cùng ticket)">⧉</button> <button class="sm danger" data-act="del" title="Xoá">✕</button></td>
+    </tr>`;}).join('');
+  const tot = `<tr class="total"><td colspan="11">Tổng (${rows.length} dòng theo bộ lọc)</td><td class="num">${fmtMoney(a.phiChao)}</td><td class="num">${fmtMoney(rows.reduce((s,o)=>s+phiPTI(o),0))}</td><td colspan="6"></td></tr>`;
+  $('#offerTable').innerHTML = `<thead>${head}</thead><tbody>${body}${tot}</tbody>`;
+}
+$('#offerTable').addEventListener('click', e => {
+  const act = e.target.dataset.act; if(!act || act==='status') return; e.preventDefault();
+  const o = offerById(e.target.closest('tr').dataset.id); if(!o) return;
+  if(act === 'edit') openOfferForm(o);
+  if(act === 'claim') openClaimForm({offerId:o.id});
+  if(act === 'dup'){ const c = {...o, id:undefined, lhbh:'', stbh:null, tlp:null, phi:null, soHD:''}; openOfferForm(c); }
+  if(act === 'del'){
+    const n = claimsOf(o).length;
+    if(confirm(`Xoá bản chào "${o.doiTuong} – ${o.lhbh}"${n?` và ${n} vụ bồi thường liên quan`:''}?`)){
+      DB.offers = DB.offers.filter(x => x.id !== o.id); DB.claims = DB.claims.filter(c => c.offerId !== o.id); save(); renderAll();
+    }
+  }
+});
+$('#offerTable').addEventListener('change', e => {
+  if(e.target.dataset.act !== 'status') return;
+  const o = offerById(e.target.closest('tr').dataset.id); o.trangThai = e.target.value; save(); renderAll();
+  toast(`Đã cập nhật trạng thái: ${o.trangThai}`);
+});
+
+/* ---------- Form bản chào ---------- */
+const OFFER_FIELDS = [
+  {k:'nhomKH', l:'Nhóm khách hàng (Tập đoàn) *', list:'dl-nhomKH'},
+  {k:'uy', l:'Năm UY *', t:'int'},
+  {k:'maIlead', l:'Mã Ilead / Ticket'},
+  {k:'trangThai', l:'Trạng thái bản chào', t:'select', opts:STATUSES},
+  {k:'doiTuong', l:'Đối tượng bảo hiểm / Dự án *', w:2},
+  {k:'nhom', l:'Nhóm dự án', list:'dl-nhom'},
+  {k:'lhbh', l:'Loại hình (LHBH)', t:'select', opts:['',...LHBH]},
+  {k:'tenNDBH', l:'Tên người được bảo hiểm', w:2},
+  {k:'mst', l:'Mã số thuế'},
+  {k:'loaiHD', l:'Loại hợp đồng', t:'select', opts:['','Mới','Tái tục']},
+  {k:'vaiTro', l:'Vai trò PTI (Leader/Follow)', t:'select', opts:['','L','F']},
+  {k:'tyLe', l:'Tỷ lệ tham gia PTI (%)', t:'pctFrac'},
+  {k:'tuNgay', l:'Hiệu lực từ ngày', t:'date'},
+  {k:'denNgay', l:'Đến ngày', t:'date'},
+  {k:'stbh', l:'STBH 100%', t:'money'},
+  {k:'tlp', l:'Tỷ lệ phí chưa VAT (%)', t:'pct'},
+  {k:'phi', l:'Phí 100% chưa VAT', t:'money'},
+  {k:'payout', l:'% Payout', t:'pctFrac'},
+  {k:'mkt', l:'Mức khấu trừ (MKT)', t:'textarea', w:4},
+  {k:'lyDo', l:'Lý do Win / Fail / Ghi chú kết quả', t:'textarea', w:2, list:'dl-reason'},
+  {k:'soHD', l:'Số hợp đồng'},
+  {k:'hdCu', l:'Hợp đồng gốc / cũ'},
+  {k:'canBo', l:'Cán bộ khai thác'},
+  {k:'ngayChao', l:'Ngày chào (giao task)', t:'date'},
+  {k:'ghiChu', l:'Ghi chú khác', t:'textarea', w:2},
+];
+function fieldHTML(f, val, filled){
+  const cls = filled ? 'filled' : '';
+  let v = val, inp;
+  if(f.t==='money') v = has(val) ? Math.round(val).toLocaleString('vi-VN') : '';
+  else if(f.t==='pctFrac') v = has(val) ? fmtNumRaw(val*100) : '';
+  else if(f.t==='pct') v = has(val) ? fmtNumRaw(val) : '';
+  if(f.t==='select') inp = `<select name="${f.k}" class="${cls}">${f.opts.map(x=>`<option ${x===(val??'')?'selected':''} value="${esc(x)}">${esc(x===''?'—':(LHBH_NAME[x]||x))}</option>`).join('')}</select>`;
+  else if(f.t==='textarea') inp = `<textarea name="${f.k}" rows="2" class="${cls}">${esc(v)}</textarea>`;
+  else if(f.t==='date') inp = `<input type="date" name="${f.k}" value="${esc(/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:'')}" class="${cls}">`;
+  else inp = `<input name="${f.k}" value="${esc(v ?? '')}" class="${cls}" ${f.list?`list="${f.list}"`:''} ${['money','pct','pctFrac','int'].includes(f.t)?'inputmode="decimal" style="text-align:right"':''}>`;
+  return `<div class="f ${f.w===2?'w2':f.w===4?'w4':''}"><label>${f.l}</label>${inp}${f.k==='phi'?'<div class="calc" id="calcPhi"></div>':''}</div>`;
+}
+function readForm(fields, root){
+  const out = {};
+  for(const f of fields){
+    const el = root.querySelector(`[name="${f.k}"]`); if(!el) continue; const s = el.value.trim();
+    if(f.t==='money') out[f.k] = parseMoney(s);
+    else if(f.t==='pct') out[f.k] = parseNum(s);
+    else if(f.t==='pctFrac'){ const n = parseNum(s); out[f.k] = n===null ? null : n/100; }
+    else if(f.t==='int'){ const n = parseInt(s,10); out[f.k] = isNaN(n) ? '' : n; }
+    else out[f.k] = s;
+  }
+  return out;
+}
+function openOfferForm(o, info){
+  const isNew = !o || !o.id; o = o || {};
+  const filled = (info && info.filled) || new Set();
+  const data = {trangThai:'Đang chào', nhomKH: UI.kh || '', ...o};
+  let banner = '';
+  if(info){
+    banner = `<div class="banner ok">Đã đọc ticket <b>${esc(info.ticket||'')}</b>${info.step?` (dữ liệu ${esc(info.step)})`:''}: tự điền <b>${filled.size}</b> trường (tô vàng). Vui lòng kiểm tra lại trước khi lưu.</div>`
+      + (info.warnings.length ? `<div class="banner warn">${info.warnings.map(esc).join('<br>')}</div>` : '');
+  }
+  const body = banner + `<form class="form" id="offerForm" onsubmit="return false">${OFFER_FIELDS.map(f => fieldHTML(f, data[f.k], filled.has(f.k))).join('')}</form>`;
+  openModal(isNew ? 'Thêm bản chào' : 'Sửa bản chào', body, [
+    {label:'Huỷ', act:closeModal},
+    {label: isNew ? 'Lưu bản chào' : 'Lưu thay đổi', cls:'primary', act:() => {
+      const form = $('#offerForm'); const v = readForm(OFFER_FIELDS, form);
+      if(!v.nhomKH){ alert('Vui lòng nhập Nhóm khách hàng.'); return; }
+      if(!v.doiTuong){ alert('Vui lòng nhập Đối tượng bảo hiểm / Dự án.'); return; }
+      if(!has(v.uy) && v.tuNgay) v.uy = +v.tuNgay.slice(0,4);
+      if(!has(v.uy)){ alert('Vui lòng nhập Năm UY.'); return; }
+      if(!has(v.phi) && has(v.stbh) && has(v.tlp)) v.phi = Math.round(v.stbh * v.tlp / 100);
+      if(isNew){ DB.offers.push({...o, ...v, id:uid(), createdAt:new Date().toISOString()}); }
+      else Object.assign(offerById(o.id), v, {updatedAt:new Date().toISOString()});
+      save(); closeModal(); renderAll(); toast(isNew ? 'Đã thêm bản chào.' : 'Đã lưu thay đổi.');
+    }}
+  ]);
+  const form = $('#offerForm');
+  const upd = () => {
+    const v = readForm(OFFER_FIELDS, form); const parts = [];
+    if(has(v.stbh) && has(v.tlp)) parts.push(`STBH × TLP = ${Math.round(v.stbh*v.tlp/100).toLocaleString('vi-VN')}`);
+    if(has(v.phi) && has(v.tyLe)) parts.push(`Phí PTI = ${Math.round(v.phi*v.tyLe).toLocaleString('vi-VN')}`);
+    $('#calcPhi').textContent = parts.join(' · ');
+  };
+  form.addEventListener('input', upd); upd();
+  form.querySelector('[name="tuNgay"]').addEventListener('change', e => { const u = form.querySelector('[name="uy"]'); if(!u.value && e.target.value) u.value = e.target.value.slice(0,4); });
+}
+
+/* =========================================================
+   ĐỌC TICKET (Bước 14)
+   ========================================================= */
+function openTicketModal(){
+  const body = `
+    <p class="small muted" style="margin-top:0">Cách 1 (khuyến nghị): mở ticket trên hệ thống → <b>Ctrl+A</b>, <b>Ctrl+C</b> → dán vào ô dưới.<br>
+    Cách 2: kéo-thả / chọn file <b>PDF có chữ</b> (in bằng <i>Save as PDF</i> của Chrome/Edge), hoặc file .txt/.html. <i>PDF in bằng "Microsoft Print to PDF" là ảnh – không đọc được.</i></p>
+    <div class="dropzone" id="dz">Kéo-thả file ticket vào đây hoặc <button class="sm" id="dzPick">Chọn file…</button><input type="file" id="dzFile" accept=".pdf,.txt,.html,.htm,.mht" hidden></div>
+    <textarea id="ticketText" rows="12" placeholder="Dán nội dung ticket vào đây…"></textarea>
+    <div class="small muted" id="ticketMsg" style="margin-top:6px"></div>`;
+  openModal('Thêm bản chào từ Ticket', body, [
+    {label:'Huỷ', act:closeModal},
+    {label:'Đọc ticket ▶', cls:'primary', act:() => {
+      const txt = $('#ticketText').value; if(!txt.trim()){ alert('Chưa có nội dung ticket.'); return; }
+      const r = parseTicket(txt);
+      if(!r.filled.size){ alert('Không nhận ra dữ liệu nào trong nội dung đã dán. Hãy kiểm tra lại (cần có các mục như "Tên người được bảo hiểm", "Thời hạn bảo hiểm"…).'); return; }
+      const existing = r.data.maIlead ? DB.offers.filter(o => o.maIlead === r.data.maIlead) : [];
+      if(existing.length && confirm(`Ticket ${r.data.maIlead} đã có ${existing.length} dòng trong dữ liệu.\nOK = cập nhật dòng "${existing[0].doiTuong} – ${existing[0].lhbh}" bằng dữ liệu mới đọc.\nCancel = thêm dòng mới.`)){
+        const merged = {...existing[0]}; for(const k of r.filled) merged[k] = r.data[k];
+        openOfferForm(merged, r);
+      } else openOfferForm(r.data, r);
+    }}
+  ]);
+  const dz = $('#dz'), fi = $('#dzFile');
+  $('#dzPick').onclick = e => { e.preventDefault(); fi.click(); };
+  fi.onchange = () => fi.files[0] && loadTicketFile(fi.files[0]);
+  dz.ondragover = e => { e.preventDefault(); dz.classList.add('over'); };
+  dz.ondragleave = () => dz.classList.remove('over');
+  dz.ondrop = e => { e.preventDefault(); dz.classList.remove('over'); e.dataTransfer.files[0] && loadTicketFile(e.dataTransfer.files[0]); };
+}
+async function loadTicketFile(file){
+  const msg = $('#ticketMsg'); msg.textContent = 'Đang đọc file…';
+  try{
+    let text = '';
+    if(/\.pdf$/i.test(file.name)){
+      if(!window.pdfjsLib) throw new Error('Không tải được thư viện PDF (cần Internet).');
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const pdf = await pdfjsLib.getDocument({data: await file.arrayBuffer()}).promise;
+      for(let p = 1; p <= pdf.numPages; p++){
+        const tc = await (await pdf.getPage(p)).getTextContent();
+        const lines = new Map();
+        for(const it of tc.items){ if(!it.str) continue; const y = Math.round(it.transform[5]/3)*3; if(!lines.has(y)) lines.set(y, []); lines.get(y).push({x:it.transform[4], w:it.width, s:it.str}); }
+        [...lines.keys()].sort((a,b)=>b-a).forEach(y => {
+          const its = lines.get(y).sort((a,b)=>a.x-b.x); let line = '', lastEnd = null;
+          for(const it of its){ if(lastEnd !== null) line += (it.x - lastEnd > 12 ? '\t' : (it.x - lastEnd > 1 ? ' ' : '')); line += it.s; lastEnd = it.x + it.w; }
+          text += line + '\n';
+        });
+      }
+      if(text.replace(/\s/g,'').length < 50){ msg.innerHTML = '<b style="color:var(--bad)">File PDF này là ảnh (không có lớp chữ)</b> – hãy mở ticket trên web và dán text (Ctrl+A, Ctrl+C), hoặc in lại bằng "Save as PDF".'; return; }
+    } else if(/\.html?$/i.test(file.name)){
+      const doc = new DOMParser().parseFromString(await file.text(), 'text/html');
+      const div = document.createElement('div'); div.style.cssText='position:absolute;left:-99999px;white-space:pre-wrap'; div.innerHTML = doc.body ? doc.body.innerHTML : '';
+      document.body.appendChild(div); text = div.innerText; div.remove();
+    } else text = await file.text();
+    $('#ticketText').value = text; msg.textContent = `Đã nạp ${file.name} (${text.length.toLocaleString('vi-VN')} ký tự). Bấm "Đọc ticket".`;
+  }catch(err){ msg.innerHTML = `<b style="color:var(--bad)">Lỗi đọc file:</b> ${esc(err.message)}`; }
+}
+
+/** Lấy giá trị theo nhãn: "Nhãn<tab/:>Giá trị" hoặc "Nhãn\nGiá trị" */
+function getVal(lines, labelRe, {last=false, multi=false} = {}){
+  const idxs = []; lines.forEach((l,i) => { if(labelRe.test(l)) idxs.push(i); });
+  if(!idxs.length) return '';
+  const order = last ? idxs.slice().reverse() : idxs;
+  for(const i of order){
+    const l = lines[i]; const m = l.match(labelRe);
+    let rest = l.slice(m.index + m[0].length).replace(/^[\s:\t]+/, '').trim();
+    if(rest) return rest;
+    for(let j = i+1; j < Math.min(lines.length, i+4); j++){
+      const n = lines[j].trim();
+      if(!n || /^Nếu không có/i.test(n)) continue;
+      if(multi){ const acc=[]; for(let k=j;k<lines.length && lines[k].trim() && acc.length<40;k++) acc.push(lines[k].trim()); return acc.join('\n'); }
+      return n;
+    }
+  }
+  return '';
+}
+function mapLHBH(s){
+  const t = noAccent(s);
+  if(/\b(par|car|ear|cecr|cpm|bi|pl|mb|eei|dbb)\b/.test(t)){ const c = t.match(/\b(par|car|ear|cecr|cpm|bi|pl|mb|eei|dbb)\b/)[1].toUpperCase(); return c; }
+  if(t.includes('xay dung')) return 'CAR';
+  if(t.includes('lap dat')) return 'EAR';
+  if(t.includes('may moc thiet bi chu thau') || t.includes('thiet bi chu thau')) return 'CPM';
+  if(t.includes('cong trinh dan dung da hoan thanh')) return 'CECR';
+  if(t.includes('gian doan')) return 'BI';
+  if(t.includes('trach nhiem cong cong')) return 'PL';
+  if(t.includes('do vo may moc')) return 'MB';
+  if(t.includes('thiet bi dien tu')) return 'EEI';
+  if(t.includes('moi rui ro tai san')) return 'PAR';
+  if(t.includes('chay')) return 'Fire';
+  return '';
+}
+function parseTicket(raw){
+  const text = String(raw).normalize('NFC').replace(/\r/g,'').replace(/\u00a0/g,' ');
+  const all = text.split('\n').map(s => s.replace(/[ \t]+$/,''));
+  const warnings = [], data = {}, filled = new Set();
+  const set = (k, v) => { if(has(v) && v !== '' && !(typeof v==='number' && !isFinite(v))){ data[k] = v; filled.add(k); } };
+
+  // Xác định đoạn Bước 14
+  const reStep = /^\s*B(\d{1,2})\.\s/;
+  const stepIdx = []; all.forEach((l,i) => { const m = reStep.exec(l); if(m) stepIdx.push({n:+m[1], i}); });
+  let seg = all, step = '';
+  const b14 = stepIdx.filter(s => s.n === 14).pop();
+  if(b14){
+    const next = stepIdx.find(s => s.i > b14.i);
+    seg = all.slice(b14.i, next ? next.i : all.length); step = 'Bước 14';
+  } else {
+    const lastStep = stepIdx.filter(s => s.n < 14).pop();
+    if(lastStep){ seg = all.slice(lastStep.i); step = `Bước ${lastStep.n} (chưa có Bước 14)`; }
+    warnings.push('Không tìm thấy Bước 14 (UW TSKT xây dựng chương trình gửi đơn vị) – đã đọc theo bước gần nhất, các số liệu có thể chưa phải phương án cuối.');
+  }
+  const segText = seg.join('\n');
+
+  // Mã ticket
+  const mT = text.match(/NVBH\d{6,}/); if(mT) set('maIlead', mT[0]);
+  // Ngày chào = thời gian giao task đầu tiên
+  const mD = text.match(/Thời gian giao task:\s*(\d{1,2}\/\d{1,2}\/\d{4})/); if(mD) set('ngayChao', parseDate(mD[1]));
+
+  set('tenNDBH', getVal(seg, /Tên người được bảo hiểm/i) || getVal(all, /Tên người được bảo hiểm/i));
+  set('mst', (getVal(seg, /Mã số thuế/i) || getVal(all, /Mã số thuế/i)).replace(/\s/g,''));
+  const loaiHD = getVal(seg, /^\s*Loại hợp đồng/i); if(loaiHD) set('loaiHD', /tái tục/i.test(loaiHD) ? 'Tái tục' : 'Mới');
+  set('hdCu', getVal(seg, /Hợp đồng gốc\s*\/\s*cũ/i));
+  { // "Cán bộ khai thác (nhập user ghi nhận doanh thu, in hoa. Vd: HIEUNTM1)" – nhãn có thể xuống dòng
+    const i = seg.findIndex(l => /Cán bộ khai thác/i.test(l));
+    if(i >= 0){
+      const blob = seg.slice(i, i+5).join('\n');
+      const m = blob.match(/HIEUNTM1\)?[\s\t:]*([^\n\t]+)/) || blob.match(/Cán bộ khai thác[\s\t:]*([^\n\t(]+)/);
+      if(m) set('canBo', m[1].trim());
+    }
+  }
+  const tu = getVal(seg, /Thời hạn bảo hiểm hợp đồng\s*-\s*Từ ngày/i), den = getVal(seg, /Thời hạn bảo hiểm hợp đồng\s*-\s*Đến ngày/i);
+  set('tuNgay', parseDate(tu)); set('denNgay', parseDate(den));
+  if(data.tuNgay && /^\d{4}/.test(data.tuNgay)) set('uy', +data.tuNgay.slice(0,4));
+
+  // Tỷ lệ tham gia: ưu tiên nội dung đồng ý "Tỷ lệ tham gia: 20%", sau đó "Tỉ lệ tham gia đề xuất (%)"
+  const mTL = segText.match(/T[ỷỉ] lệ tham gia\s*:\s*([\d.,]+)\s*%/i);
+  const tl = mTL ? parseNum(mTL[1]) : parseNum(getVal(seg, /T[ỷỉ] lệ tham gia đề xuất \(%\)/i));
+  if(has(tl)) set('tyLe', tl/100);
+
+  // Đối tượng bảo hiểm
+  const mDT = segText.match(/Đối tượng bảo hiểm\s*:\s*([^\n]+)/i);
+  let dt = mDT ? mDT[1].trim() : '';
+  if(!dt){ const mTitle = text.match(/(?:cho dịch vụ|dịch vụ)\s+(.+?)\s*\/\s*\d{4}/i); if(mTitle) dt = mTitle[1].trim(); }
+  set('doiTuong', dt);
+
+  // LHBH
+  const mLH = segText.match(/Loại hình bảo hiểm\s*:\s*([^\n]+)/i);
+  set('lhbh', mapLHBH(mLH ? mLH[1] : '') || mapLHBH(getVal(seg, /^\s*Loại hình bảo hiểm/i)));
+
+  // STBH: số lớn nhất dạng 8,430,002,213,788 trong bảng
+  const bigs = [...segText.matchAll(/\b\d{1,3}(?:[.,]\d{3}){3,}\b/g)].map(m => parseMoney(m[0])).filter(n => n);
+  // Phí trước thuế
+  const fees = [...segText.matchAll(/Phí bảo hiểm\s*trước\s*thuế\s*(?:GTGT)?\s*:?\s*([\d.,]+)/gi)].map(m => parseMoney(m[1])).filter(n => n);
+  const feeSet = new Set(fees);
+  const stbhCands = bigs.filter(n => !feeSet.has(n));
+  if(stbhCands.length) set('stbh', Math.max(...stbhCands));
+  if(fees.length) set('phi', fees.reduce((a,b)=>a+b,0));
+  const mTLP = segText.match(/T[ỉỷ] lệ phí bảo\s*hiểm\s*:\s*([\d.,]+)\s*%/i);
+  if(mTLP) set('tlp', parseNum(mTLP[1]));
+  if(!has(data.phi) && has(data.stbh) && has(data.tlp)){ set('phi', Math.round(data.stbh * data.tlp / 100)); warnings.push('Không thấy "Phí bảo hiểm trước thuế" – Phí 100% được tính = STBH × TLP.'); }
+  if(!has(data.phi)) warnings.push('Chưa đọc được Phí / TLP – vui lòng nhập tay.');
+
+  // MKT: các dòng "Rủi ro ... tối thiểu ..."
+  const mkt = [...new Set(seg.flatMap(s => s.split("\t")).map(s => s.replace(/^[\s□•\-+\uf0a8\uf06f]+/,"").replace(/\s+/g," ").trim()).filter(s => /rủi ro/i.test(s) && /tối thiểu/i.test(s) && s.length < 220))];
+  if(mkt.length) set('mkt', mkt.slice(0,4).join('\n'));
+
+  // Payout
+  let pay = null; const mP = text.match(/Payout[^\n]{0,60}?tối đa không quá\s*([\d.,]+)\s*%/i);
+  if(mP) pay = parseNum(mP[1]);
+  if(pay === null){ const cc = getVal(seg, /Nội dung giao cơ chế đặc biệt/i).match(/([\d.,]+)\s*%/); if(cc){ const n = parseNum(cc[1]); if(n > 0 && n <= 60) pay = n; } }
+  if(pay === null){ const ps = getVal(all, /^\s*Payout sản phẩm/i, {last:true}); if(/^[\d.,]+$/.test(ps)) pay = parseNum(ps); }
+  if(pay !== null) set('payout', pay/100);
+
+  // Trạng thái mặc định theo bước
+  set('trangThai', b14 ? 'PTI đã duyệt' : 'Đang chào');
+
+  // Kết quả Bước 16 (nếu ticket đã đi tiếp)
+  const b16 = stepIdx.filter(s => s.n === 16).pop();
+  if(b16){
+    const nxt = stepIdx.find(s => s.i > b16.i); const s16 = all.slice(b16.i, nxt ? nxt.i : all.length);
+    const kq = getVal(s16, /Kết quả chào phí với khách hàng/i);
+    if(/thành công/i.test(kq) && !/không/i.test(kq)) set('trangThai', WIN);
+    else if(kq) set('trangThai', 'Fail');
+    const so = getVal(s16, /Số đơn nhập/i); if(so) set('soHD', so.split(/\s/)[0]);
+    const gc = getVal(s16, /^\s*Ghi chú/i); if(gc){ set('lyDo', gc); if(/follow|\bfl\b/i.test(gc)) set('vaiTro','F'); else if(/leader|\blead\b/i.test(gc)) set('vaiTro','L'); }
+    const t16 = getVal(s16, /Thời hạn bảo hiểm\s*-\s*từ ngày/i); if(t16 && !data.tuNgay) set('tuNgay', parseDate(t16));
+    step += ' + kết quả Bước 16';
+  }
+
+  // Đoán Nhóm KH & Nhóm dự án từ dữ liệu sẵn có
+  const key = noAccent((data.tenNDBH||'') + ' ' + (data.doiTuong||''));
+  const prev = DB.offers.find(o => (data.mst && o.mst === data.mst) || (data.tenNDBH && o.tenNDBH === data.tenNDBH) || (data.doiTuong && noAccent(o.doiTuong).trim() === noAccent(data.doiTuong).trim()));
+  if(prev){ set('nhomKH', prev.nhomKH); if(prev.nhom) set('nhom', prev.nhom); if(!data.vaiTro && prev.vaiTro) set('vaiTro', prev.vaiTro); }
+  else {
+    const kh = [...new Set(DB.offers.map(o=>o.nhomKH).filter(Boolean))].find(k => { const core = noAccent(k).replace(/\b(group|tap doan|cong ty|tong cong ty)\b/g,'').trim(); return core && key.includes(core); });
+    if(kh) set('nhomKH', kh); else if(UI.kh) data.nhomKH = UI.kh;
+  }
+  if(!data.nhomKH) warnings.push('Chưa xác định được Nhóm khách hàng – vui lòng chọn/nhập.');
+  return {data, filled, warnings, ticket: data.maIlead, step};
+}
+
+/* =========================================================
+   TAB 2 – BỒI THƯỜNG
+   ========================================================= */
+function offerLabel(o){ return `${o.uy} · ${o.nhomKH} · ${o.doiTuong} · ${o.lhbh||''}${o.soHD?' · '+o.soHD:''}`; }
+function renderClaims(){
+  const q = noAccent($('#fClaimSearch').value.trim());
+  const rows = DB.claims.map(c => ({c, o:offerById(c.offerId)})).filter(({c,o}) => o && inScope(o) &&
+    (!UI.fClaimStatus || c.tinhTrang === UI.fClaimStatus) &&
+    (!q || noAccent([o.doiTuong,o.soHD,c.hsbt,c.nguyenNhan,c.dienGiai,o.nhomKH].join(' ')).includes(q)))
+    .sort((a,b) => String(b.c.ngayXR||'').localeCompare(String(a.c.ngayXR||'')));
+  const scope = agg(DB.offers.filter(o => inScope(o)));
+  const paid = rows.filter(r=>r.c.tinhTrang==='Paid').reduce((s,r)=>s+claimPTI(r.c,r.o),0);
+  const uoc = rows.filter(r=>r.c.tinhTrang==='Ước').reduce((s,r)=>s+claimPTI(r.c,r.o),0);
+  $('#claimCards').innerHTML = [
+    ['Số vụ (theo bộ lọc)', fmtInt(rows.length), `Từ chối: ${rows.filter(r=>r.c.tinhTrang==='Từ chối').length}`],
+    [`BT PTI đã trả (${unitLabel()})`, fmtMoney(paid), 'Tình trạng Paid'],
+    [`BT PTI ước (${unitLabel()})`, fmtMoney(uoc), 'Dự phòng chưa trả'],
+    [`Phí PTI đã cấp (${unitLabel()})`, fmtMoney(scope.phiPTI), 'theo Nhóm KH / UY đang chọn'],
+    ['LR PTI', scope.lr===null?'–':fmtPct(scope.lr), 'theo Nhóm KH / UY đang chọn'],
+  ].map(([k,v,s]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+  if(!rows.length){ $('#claimTable').innerHTML = `<tr><td class="empty">Chưa có vụ bồi thường nào${DB.claims.length?' theo bộ lọc':''}. Bấm <b>＋ Thêm vụ bồi thường</b> hoặc nút <b>＋BT</b> ở dòng đơn trong màn hình 1.</td></tr>`; return; }
+  $('#claimTable').innerHTML = `<thead><tr><th>UY</th><th>Nhóm KH</th><th>Đối tượng / Dự án</th><th>LHBH</th><th>Số HĐ</th><th>Ngày XR</th><th>Ngày TB</th><th>Nguyên nhân</th><th>Diễn giải</th><th>Tình trạng</th>
+    <th class="num">Loss 100%</th><th class="num">% TG</th><th class="num">Loss PTI</th><th>Số HSBT</th><th></th></tr></thead><tbody>` +
+    rows.map(({c,o}) => `<tr data-id="${c.id}"><td>${esc(o.uy)}</td><td>${esc(o.nhomKH)}</td><td class="wrap"><a href="#" data-act="edit">${esc(o.doiTuong)}</a></td><td>${esc(o.lhbh)}</td><td class="small">${esc(o.soHD)}</td>
+      <td>${fmtDate(c.ngayXR)}</td><td>${fmtDate(c.ngayTB)}</td><td class="wrap small">${esc(c.nguyenNhan)}</td><td class="wrap small">${esc(c.dienGiai)}</td>
+      <td><span class="badge ${CLAIM_CLS[c.tinhTrang]||'b-mute'}">${esc(c.tinhTrang)}</span></td>
+      <td class="num">${fmtMoney(c.loss100)}</td><td class="num">${has(o.tyLe)?fmtPct(o.tyLe,0):''}</td><td class="num">${fmtMoney(claimPTI(c,o))}${has(c.lossPTI)?' <span class="small muted" title="Nhập tay">✎</span>':''}</td>
+      <td class="small wrap">${esc(c.hsbt)}</td><td><button class="sm danger" data-act="del">✕</button></td></tr>`).join('') +
+    `<tr class="total"><td colspan="10">Tổng</td><td class="num">${fmtMoney(rows.reduce((s,r)=>s+claim100(r.c),0))}</td><td></td><td class="num">${fmtMoney(rows.reduce((s,r)=>s+claimPTI(r.c,r.o),0))}</td><td colspan="2"></td></tr></tbody>`;
+}
+$('#claimTable').addEventListener('click', e => {
+  const act = e.target.dataset.act; if(!act) return; e.preventDefault();
+  const c = DB.claims.find(x => x.id === e.target.closest('tr').dataset.id); if(!c) return;
+  if(act==='edit') openClaimForm(c);
+  if(act==='del' && confirm('Xoá vụ bồi thường này?')){ DB.claims = DB.claims.filter(x => x !== c); save(); renderAll(); }
+});
+const CLAIM_FIELDS = [
+  {k:'ngayXR', l:'Ngày xảy ra', t:'date'},
+  {k:'ngayTB', l:'Ngày thông báo', t:'date'},
+  {k:'tinhTrang', l:'Tình trạng', t:'select', opts:CLAIM_STATUS},
+  {k:'hsbt', l:'Số HSBT'},
+  {k:'nguyenNhan', l:'Nguyên nhân tổn thất', w:2},
+  {k:'loss100', l:'Loss 100% (ước / đã trả)', t:'money'},
+  {k:'lossPTI', l:'Loss PTI (để trống = tự tính theo % TG)', t:'money'},
+  {k:'dienGiai', l:'Diễn giải', t:'textarea', w:4},
+];
+function openClaimForm(c){
+  const isNew = !c || !c.id; c = {tinhTrang:'Ước', ...(c||{})};
+  const cands = DB.offers.filter(o => o.trangThai === WIN && inScope(o, true)).sort((a,b)=>(+b.uy||0)-(+a.uy||0) || offerLabel(a).localeCompare(offerLabel(b),'vi'));
+  if(c.offerId && !cands.some(o=>o.id===c.offerId)){ const o = offerById(c.offerId); if(o) cands.unshift(o); }
+  if(!cands.length){ alert('Chưa có đơn nào ở trạng thái "Đã cấp đơn" (theo Nhóm KH đang chọn). Hãy cập nhật trạng thái ở màn hình 1 trước.'); return; }
+  const body = `<form class="form" id="claimForm" onsubmit="return false">
+    <div class="f w4"><label>Đơn bảo hiểm (đã cấp) *</label><select name="offerId">${cands.map(o=>`<option value="${o.id}" ${o.id===c.offerId?'selected':''}>${esc(offerLabel(o))}</option>`).join('')}</select><div class="calc" id="calcClaim"></div></div>
+    ${CLAIM_FIELDS.map(f => fieldHTML(f, c[f.k], false)).join('')}</form>`;
+  openModal(isNew ? 'Thêm vụ bồi thường' : 'Sửa vụ bồi thường', body, [
+    {label:'Huỷ', act:closeModal},
+    {label:'Lưu', cls:'primary', act:() => {
+      const form = $('#claimForm'); const v = readForm(CLAIM_FIELDS, form); v.offerId = form.offerId.value;
+      if(isNew) DB.claims.push({...v, id:uid(), createdAt:new Date().toISOString()}); else Object.assign(DB.claims.find(x=>x.id===c.id), v);
+      save(); closeModal(); renderAll(); toast('Đã lưu vụ bồi thường.');
+    }}
+  ]);
+  const form = $('#claimForm');
+  const upd = () => { const o = offerById(form.offerId.value); const v = readForm(CLAIM_FIELDS, form);
+    $('#calcClaim').textContent = o ? `% tham gia PTI: ${fmtPct(o.tyLe,0)} · Phí PTI: ${Math.round(phiPTI(o)).toLocaleString('vi-VN')}` + (has(v.loss100) ? ` · Loss PTI tự tính = ${Math.round(v.loss100*num(o.tyLe)).toLocaleString('vi-VN')}` : '') : ''; };
+  form.addEventListener('input', upd); form.addEventListener('change', upd); upd();
+}
+
+/* =========================================================
+   TAB 3 – TỔNG QUAN
+   ========================================================= */
+function groupTable(sel, rows, keyFn, label, {order, nameFn} = {}){
+  const g = groupBy(rows, keyFn); let keys = [...g.keys()];
+  if(order) keys.sort((a,b)=> (order.indexOf(a)+1||99) - (order.indexOf(b)+1||99)); else keys.sort((a,b) => agg(g.get(b)).phiPTI - agg(g.get(a)).phiPTI);
+  const tot = agg(rows);
+  const tr = (name, a, cls='') => `<tr class="${cls}"><td>${esc(name)}</td><td class="num">${a.n}</td><td class="num">${a.win}</td><td class="num">${a.lost}</td><td class="num">${fmtPct(a.winRate,0)}</td>
+    <td class="num">${fmtMoney(a.phiPTI)}</td><td class="num">${fmtMoney(a.bt)}</td><td>${lrBadge(a.lr)}</td><td class="num">${tot.phiPTI?fmtPct(a.phiPTI/tot.phiPTI,0):'–'}</td></tr>`;
+  $(sel).innerHTML = `<thead><tr><th>${label}</th><th class="num">Bản chào</th><th class="num">Win</th><th class="num">Fail</th><th class="num">Win rate</th><th class="num">Phí PTI</th><th class="num">BT PTI</th><th>LR</th><th class="num">Cơ cấu</th></tr></thead><tbody>`
+    + keys.map(k => tr(nameFn ? nameFn(k) : (k || '(chưa phân loại)'), agg(g.get(k)))).join('') + tr('Tổng cộng', tot, 'total') + '</tbody>';
+}
+function renderOverview(){
+  const rows = DB.offers.filter(o => inScope(o));
+  const a = agg(rows);
+  $('#ovCards').innerHTML = [
+    ['Bản chào', fmtInt(a.n), `Win ${a.win} · Fail ${a.lost} · Đang xử lý ${a.open}`],
+    ['Win rate', fmtPct(a.winRate), 'số dòng đã có kết quả'],
+    [`Phí 100% đã cấp (${unitLabel()})`, fmtMoney(a.phi100), `${a.nIss} dòng đơn`],
+    [`Phí PTI (${unitLabel()})`, fmtMoney(a.phiPTI), `% tham gia BQ: ${fmtPct(a.tgbq)}`],
+    [`BT PTI (${unitLabel()})`, fmtMoney(a.bt), `Paid ${fmtMoney(a.btPaid)} · Ước ${fmtMoney(a.btUoc)}`],
+    ['LR PTI', a.lr===null?'–':fmtPct(a.lr), `LR 100% đơn: ${fmtPct(a.lr100)}`],
+  ].map(([k,v,s]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+
+  // Theo UY: chỉ lọc Nhóm KH (bỏ lọc UY) để thấy xu hướng
+  const rowsAllUY = DB.offers.filter(o => inScope(o, true));
+  const gUY = groupBy(rowsAllUY, o => has(o.uy) ? String(o.uy) : '(chưa ghi)');
+  const uys = [...gUY.keys()].sort();
+  let prev = null; const curY = new Date().getFullYear();
+  const uyRows = uys.map(k => { const x = agg(gUY.get(k)); const gr = prev && prev.phiPTI ? x.phiPTI/prev.phiPTI - 1 : null; prev = x;
+    return `<tr><td><b>${esc(k)}</b>${+k>=curY?' <span class="small muted" title="Năm UY chưa kết thúc">*</span>':''}</td><td class="num">${x.n}</td><td class="num">${x.win}</td><td class="num">${x.lost}</td><td class="num">${fmtPct(x.winRate,0)}</td>
+      <td class="num">${fmtMoney(x.phi100)}</td><td class="num">${fmtMoney(x.phiPTI)}</td><td class="num">${fmtPct(x.tgbq,0)}</td><td class="num">${fmtMoney(x.btPaid)}</td><td class="num">${fmtMoney(x.btUoc)}</td><td class="num">${fmtMoney(x.bt)}</td>
+      <td>${lrBadge(x.lr)}</td><td class="num">${gr===null?'–':(gr>=0?'+':'')+fmtPct(gr,0)}</td></tr>`; }).join('');
+  const t = agg(rowsAllUY);
+  $('#ovUY').innerHTML = `<thead><tr><th>Năm UY</th><th class="num">Bản chào</th><th class="num">Win</th><th class="num">Fail</th><th class="num">Win rate</th><th class="num">Phí 100%</th><th class="num">Phí PTI</th><th class="num">% TG BQ</th>
+    <th class="num">BT PTI Paid</th><th class="num">BT PTI Ước</th><th class="num">Tổng BT PTI</th><th>LR</th><th class="num">Tăng trưởng phí PTI</th></tr></thead><tbody>${uyRows}
+    <tr class="total"><td>Tổng</td><td class="num">${t.n}</td><td class="num">${t.win}</td><td class="num">${t.lost}</td><td class="num">${fmtPct(t.winRate,0)}</td><td class="num">${fmtMoney(t.phi100)}</td><td class="num">${fmtMoney(t.phiPTI)}</td><td class="num">${fmtPct(t.tgbq,0)}</td>
+    <td class="num">${fmtMoney(t.btPaid)}</td><td class="num">${fmtMoney(t.btUoc)}</td><td class="num">${fmtMoney(t.bt)}</td><td>${lrBadge(t.lr)}</td><td></td></tr></tbody>`;
+  renderChart(uys.filter(k=>k!=='(chưa ghi)').map(k => ({k, a:agg(gUY.get(k))})));
+
+  groupTable('#ovKH', rows, o => o.nhomKH, 'Nhóm KH');
+  groupTable('#ovNhom', rows, o => o.nhom, 'Nhóm dự án');
+  groupTable('#ovLH', rows, o => o.lhbh, 'Loại hình', {nameFn: k => k ? (LHBH_NAME[k]||k) : '(chưa phân loại)'});
+  groupTable('#ovRole', rows, o => o.vaiTro, 'Vai trò', {order:['L','F',''], nameFn: k => k==='L'?'Leader (PTI đứng đầu)':k==='F'?'Follow (PTI đồng BH)':'(chưa xác định)'});
+
+  // Lý do win/fail
+  const decided = rows.filter(o => o.trangThai===WIN || LOST.includes(o.trangThai));
+  const gR = groupBy(decided, o => (o.trangThai===WIN?'Win':'Fail') + '|' + (o.lyDo||'').trim());
+  const rr = [...gR.entries()].map(([k,v]) => { const [w, r] = k.split('|'); return {w, r, n:v.length, phi:v.reduce((s,o)=>s+num(o.phi),0)}; })
+    .sort((a,b) => a.w.localeCompare(b.w) || b.n-a.n);
+  $('#ovReason').innerHTML = rr.length ? `<thead><tr><th>Kết quả</th><th>Lý do</th><th class="num">Số dòng</th><th class="num">Phí 100% chào</th></tr></thead><tbody>` +
+    rr.map(x => `<tr><td>${statusBadge(x.w==='Win'?WIN:'Fail')}</td><td class="wrap">${esc(x.r||'(chưa ghi lý do)')}</td><td class="num">${x.n}</td><td class="num">${fmtMoney(x.phi)}</td></tr>`).join('') + '</tbody>'
+    : '<tr><td class="empty">Chưa có bản chào nào có kết quả.</td></tr>';
+
+  // Theo dự án
+  const iss = rows.filter(o => o.trangThai === WIN);
+  const gP = groupBy(iss, o => o.nhomKH + '|' + (o.doiTuong||'').trim());
+  const pr = [...gP.entries()].map(([k,v]) => { const x = agg(v); const roles = [...new Set(v.map(o=>o.vaiTro).filter(Boolean))].join(' + ');
+    return {kh:v[0].nhomKH, name:v[0].doiTuong, nhom:v[0].nhom, roles, lh:[...new Set(v.map(o=>o.lhbh).filter(Boolean))].join(', '), x}; })
+    .sort((a,b) => b.x.phiPTI - a.x.phiPTI);
+  $('#ovProj').innerHTML = pr.length ? `<thead><tr><th>Dự án / Đối tượng</th><th>Nhóm KH</th><th>Nhóm dự án</th><th>LHBH</th><th>Vai trò</th><th class="num">Số dòng</th><th class="num">Phí 100%</th><th class="num">Phí PTI</th>
+    <th class="num">BT 100%</th><th class="num">BT PTI</th><th class="num">LR 100% đơn</th><th>LR PTI</th></tr></thead><tbody>` +
+    pr.map(p => `<tr><td class="wrap">${esc(p.name)}</td><td>${esc(p.kh)}</td><td>${esc(p.nhom)}</td><td>${esc(p.lh)}</td><td>${esc(p.roles)}</td><td class="num">${p.x.nIss}</td><td class="num">${fmtMoney(p.x.phi100)}</td><td class="num">${fmtMoney(p.x.phiPTI)}</td>
+      <td class="num">${fmtMoney(p.x.bt100)}</td><td class="num">${fmtMoney(p.x.bt)}</td><td class="num">${fmtPct(p.x.lr100)}</td><td>${lrBadge(p.x.lr)}</td></tr>`).join('') + '</tbody>'
+    : '<tr><td class="empty">Chưa có đơn đã cấp.</td></tr>';
+}
+
+/** Biểu đồ cột nhóm: Phí PTI vs BT PTI theo UY (một trục, cùng đơn vị tiền) */
+function renderChart(data){
+  const box = $('#ovChart');
+  if(!data.length){ box.innerHTML = '<div class="empty">Chưa có dữ liệu.</div>'; return; }
+  const W = 860, H = 280, m = {l:64, r:12, t:22, b:44};
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const max = Math.max(1, ...data.map(d => Math.max(d.a.phiPTI, d.a.bt)));
+  const step = niceStep(max/4), top = Math.ceil(max/step)*step;
+  const y = v => m.t + ih - v/top*ih;
+  const gw = iw / data.length, bw = Math.min(34, gw*0.3), gap = 2;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Phí PTI và Bồi thường PTI theo năm UY">`;
+  for(let v = 0; v <= top + 1e-6; v += step){
+    s += `<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#e3e7ee" stroke-width="1"/>`;
+    s += `<text x="${m.l-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#5f6670">${fmtMoney(v)}</text>`;
+  }
+  const bar = (x, v, color) => { const h = Math.max(0, m.t+ih - y(v)); if(h < .5) return ''; const r = Math.min(4, h, bw/2);
+    return `<path d="M${x},${m.t+ih} V${m.t+ih-h+r} Q${x},${m.t+ih-h} ${x+r},${m.t+ih-h} H${x+bw-r} Q${x+bw},${m.t+ih-h} ${x+bw},${m.t+ih-h+r} V${m.t+ih} Z" fill="${color}"/>`; };
+  data.forEach((d,i) => {
+    const cx = m.l + gw*i + gw/2, x1 = cx - bw - gap/2, x2 = cx + gap/2;
+    s += `<g class="grp" data-i="${i}">`;
+    s += `<rect x="${m.l+gw*i}" y="${m.t}" width="${gw}" height="${ih}" fill="transparent"/>`;
+    s += bar(x1, d.a.phiPTI, 'var(--series-1)') + bar(x2, d.a.bt, 'var(--series-2)');
+    s += `<text x="${cx}" y="${H-m.b+16}" text-anchor="middle" font-size="12" fill="#191919" font-weight="600">${esc(d.k)}</text>`;
+    s += `<text x="${cx}" y="${H-m.b+32}" text-anchor="middle" font-size="11" fill="#5f6670">LR ${d.a.lr===null?'–':fmtPct(d.a.lr)}</text></g>`;
+  });
+  s += `<line x1="${m.l}" x2="${W-m.r}" y1="${m.t+ih}" y2="${m.t+ih}" stroke="#9aa3ad"/></svg>`;
+  box.innerHTML = s + `<div class="small muted">Đơn vị: ${unitLabel()}</div>`;
+  const tip = $('#tip');
+  box.querySelectorAll('.grp').forEach(g => {
+    g.addEventListener('mousemove', e => { const d = data[+g.dataset.i];
+      tip.innerHTML = `<b>UY ${esc(d.k)}</b><br><span style="color:var(--series-1)">■</span> Phí PTI: ${fmtMoney(d.a.phiPTI)}<br><span style="color:var(--series-2)">■</span> BT PTI: ${fmtMoney(d.a.bt)} <span class="muted">(Paid ${fmtMoney(d.a.btPaid)} · Ước ${fmtMoney(d.a.btUoc)})</span><br>LR: <b>${d.a.lr===null?'–':fmtPct(d.a.lr)}</b> · ${d.a.nIss} dòng đơn`;
+      tip.style.display = 'block'; tip.style.left = Math.min(e.pageX + 14, window.innerWidth - tip.offsetWidth - 10) + 'px'; tip.style.top = (e.pageY + 14) + 'px'; });
+    g.addEventListener('mouseleave', () => tip.style.display = 'none');
+  });
+}
+function niceStep(x){ const p = Math.pow(10, Math.floor(Math.log10(x||1))); const f = x/p; return (f<=1?1:f<=2?2:f<=5?5:10)*p; }
+
+/* =========================================================
+   NHẬP / XUẤT EXCEL
+   ========================================================= */
+const EXPORT_COLS = [
+  ['ID','id'],['Nhóm KH','nhomKH'],['UY','uy'],['Mã Ilead','maIlead'],['Trạng thái bản chào','trangThai'],['Note (lý do Win/False)','lyDo'],
+  ['Tên người được BH','tenNDBH'],['Mã số thuế','mst'],['Đối tượng bảo hiểm','doiTuong'],['Nhóm','nhom'],['LHBH','lhbh'],['Loại HĐ','loaiHD'],['HĐ gốc/cũ','hdCu'],
+  ['Leader/Fl','vaiTro'],['Tỷ lệ Tham gia','tyLe'],['TH BH Bắt đầu','tuNgay'],['TB BH kết thúc','denNgay'],['STBH','stbh'],['STBH PTI',o=>has(o.stbh)&&has(o.tyLe)?o.stbh*o.tyLe:''],
+  ['TLP Chưa Vat','tlp'],['Phí chưa VAT','phi'],['Phí PTI',o=>has(o.phi)&&has(o.tyLe)?phiPTI(o):''],['MKT','mkt'],['%payout','payout'],['Payout',o=>has(o.payout)&&has(o.phi)?phiPTI(o)*o.payout:''],
+  ['Số Hợp đồng','soHD'],['Cán bộ khai thác','canBo'],['Ngày chào','ngayChao'],['Ghi chú','ghiChu'],
+];
+const CLAIM_COLS = [['ID','id'],['ID đơn','offerId'],['Nhóm KH',(c,o)=>o?.nhomKH],['UY',(c,o)=>o?.uy],['Đối tượng bảo hiểm',(c,o)=>o?.doiTuong],['LHBH',(c,o)=>o?.lhbh],['Số Hợp đồng',(c,o)=>o?.soHD],
+  ['Ngày XR','ngayXR'],['Ngày thông báo','ngayTB'],['Nguyên nhân loss','nguyenNhan'],['Diễn Giải','dienGiai'],['Tình trạng','tinhTrang'],['Loss (100%)','loss100'],['Loss PTI nhập tay','lossPTI'],
+  ['Loss PTI',(c,o)=>claimPTI(c,o)],['HSBT','hsbt']];
+function exportExcel(){
+  if(!window.XLSX){ alert('Không tải được thư viện Excel (cần Internet khi mở công cụ).'); return; }
+  const wb = XLSX.utils.book_new();
+  const offers = DB.offers.slice().sort((a,b)=>String(a.nhomKH).localeCompare(String(b.nhomKH),'vi') || (+b.uy||0)-(+a.uy||0));
+  const aoa1 = [EXPORT_COLS.map(c=>c[0]), ...offers.map(o => EXPORT_COLS.map(([,k]) => { const v = typeof k==='function' ? k(o) : o[k]; return /ngay|tuNgay|denNgay/i.test(typeof k==='string'?k:'') && /^\d{4}-\d{2}-\d{2}$/.test(v||'') ? new Date(v+'T00:00:00') : (v ?? ''); }))];
+  const ws1 = XLSX.utils.aoa_to_sheet(aoa1, {cellDates:true}); ws1['!cols'] = EXPORT_COLS.map(([h]) => ({wch: Math.max(10, Math.min(40, h.length+4))}));
+  XLSX.utils.book_append_sheet(wb, ws1, 'ChaoPhi');
+  const aoa2 = [CLAIM_COLS.map(c=>c[0]), ...DB.claims.map(c => { const o = offerById(c.offerId); return CLAIM_COLS.map(([,k]) => { const v = typeof k==='function' ? k(c,o) : c[k]; return /^ngay/.test(typeof k==='string'?k:'') && /^\d{4}-\d{2}-\d{2}$/.test(v||'') ? new Date(v+'T00:00:00') : (v ?? ''); }); })];
+  const ws2 = XLSX.utils.aoa_to_sheet(aoa2, {cellDates:true}); ws2['!cols'] = CLAIM_COLS.map(() => ({wch:16}));
+  XLSX.utils.book_append_sheet(wb, ws2, 'BoiThuong');
+  // Sheet tổng hợp KH × UY
+  const g = groupBy(DB.offers, o => o.nhomKH + '|' + o.uy);
+  const aoa3 = [['Nhóm KH','UY','Bản chào','Win','Fail','Win rate','Phí 100% đã cấp','Phí PTI','BT PTI Paid','BT PTI Ước','Tổng BT PTI','LR PTI'],
+    ...[...g.entries()].sort().map(([k,v]) => { const a = agg(v); const [kh,uy] = k.split('|'); return [kh, +uy||uy, a.n, a.win, a.lost, a.winRate??'', a.phi100, a.phiPTI, a.btPaid, a.btUoc, a.bt, a.lr??'']; })];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa3), 'TongHop_KH_UY');
+  const d = new Date(); const stamp = `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+  XLSX.writeFile(wb, `QuanLyChaoPhi_${stamp}.xlsx`);
+}
+
+function normHeader(h){ return noAccent(h).replace(/[^a-z0-9%]/g,''); }
+/** Bản đồ tiêu đề (file theo dõi cũ + file xuất của công cụ) → trường dữ liệu */
+const HEADER_MAP = {
+  'id':'id','nhomkh':'nhomKH','uy':'uy','mailead':'maIlead','trangthaibanchao':'trangThai','note(lydowin/false)':'lyDo','notelydowinfalse':'lyDo',
+  'tennguoiduocbh':'tenNDBH','masothue':'mst','doituongbaohiem':'doiTuong','nhom':'nhom','lhbh':'lhbh','loaihd':'loaiHD','hdgoccu':'hdCu',
+  'leaderfl':'vaiTro','tyle thamgia':'tyLe','tylethamgia':'tyLe','thbhbatdau':'tuNgay','tbbhketthuc':'denNgay','stbh':'stbh','tlpchuavat':'tlp','phichuavat':'phi',
+  'mkt':'mkt','%payout':'payout','sohopdong':'soHD','canbokhaithac':'canBo','ngaychao':'ngayChao','ghichu':'ghiChu',
+  // bồi thường trong sheet Detail cũ
+  'nguyennhanloss':'c_nguyenNhan','diengiai':'c_dienGiai','tinhtrang':'c_tinhTrang','ngayxr':'c_ngayXR','ngaythongbao':'c_ngayTB','loss(100%)':'c_loss100','loss100%':'c_loss100','losspti':'c_lossPTI','hsbt':'c_hsbt',
+};
+const CLAIM_HEADER_MAP = {'id':'id','iddon':'offerId','ngayxr':'ngayXR','ngaythongbao':'ngayTB','nguyennhanloss':'nguyenNhan','diengiai':'dienGiai','tinhtrang':'tinhTrang','loss100%':'loss100','lossptinhaptay':'lossPTI','hsbt':'hsbt'};
+
+function sheetRows(ws){ return XLSX.utils.sheet_to_json(ws, {header:1, raw:true, defval:''}); }
+function mapStatus(s, o){
+  const t = noAccent(s);
+  if(!t) return (has(o.soHD) || has(o.tyLe)) ? WIN : 'Đang chào';
+  if(t.includes('cap don') || t.includes('da chot') || t === 'win') return WIN;
+  if(t.includes('khong chao')) return 'Không chào nữa';
+  if(t.includes('fail') || t.includes('false') || t.includes('that bai') || t.includes('khong thanh cong')) return 'Fail';
+  if(t.includes('duyet')) return 'PTI đã duyệt';
+  return 'Đang chào';
+}
+function mapRole(s){ const t = noAccent(s).trim(); if(/^l|leader/.test(t)) return 'L'; if(/^f|follow/.test(t)) return 'F'; return ''; }
+function mapClaimStatus(s){ const t = noAccent(s); if(t.includes('paid') || t.includes('da tra') || t.includes('da boi thuong')) return 'Paid'; if(t.includes('tu choi')) return 'Từ chối'; return 'Ước'; }
+const cellText = v => v instanceof Date ? parseDate(v) : String(v ?? '').trim();
+
+async function importExcel(files){
+  if(!window.XLSX){ alert('Không tải được thư viện Excel (cần Internet khi mở công cụ).'); return; }
+  let addO = 0, addC = 0, msgs = [];
+  for(const file of files){
+    const wb = XLSX.read(await file.arrayBuffer());
+    if(wb.Sheets['ChaoPhi']){
+      // ---- File xuất từ công cụ ----
+      const rows = sheetRows(wb.Sheets['ChaoPhi']); const hdr = rows[0].map(h => HEADER_MAP[normHeader(h)] || null);
+      const incoming = rows.slice(1).filter(r => r.some(v => v !== '')).map(r => rowToOffer(r, hdr, ''));
+      const ids = new Set(incoming.map(o=>o.id));
+      const overlap = DB.offers.filter(o => ids.has(o.id)).length;
+      if(overlap && !confirm(`${file.name}: có ${overlap} dòng trùng ID với dữ liệu hiện tại. OK = ghi đè các dòng trùng bằng dữ liệu trong file.`)) continue;
+      DB.offers = DB.offers.filter(o => !ids.has(o.id)).concat(incoming); addO += incoming.length;
+      if(wb.Sheets['BoiThuong']){
+        const cr = sheetRows(wb.Sheets['BoiThuong']); const ch = cr[0].map(h => CLAIM_HEADER_MAP[normHeader(h)] || null);
+        const cl = cr.slice(1).filter(r => r.some(v=>v!=='')).map(r => { const c = {}; ch.forEach((k,i) => { if(!k) return; let v = r[i];
+          if(k==='loss100'||k==='lossPTI') v = v===''?null:parseMoney(v); else if(k==='ngayXR'||k==='ngayTB') v = parseDate(v); else if(k==='tinhTrang') v = mapClaimStatus(v); else v = cellText(v); c[k] = v; }); if(!c.id) c.id = uid(); return c; });
+        const cids = new Set(cl.map(c=>c.id)); DB.claims = DB.claims.filter(c => !cids.has(c.id)).concat(cl); addC += cl.length;
+      }
+      msgs.push(`${file.name}: ${incoming.length} dòng chào phí.`);
+      continue;
+    }
+    // ---- File theo dõi cũ: sheet Detail ----
+    const wsName = wb.SheetNames.find(n => /detail/i.test(n)) || wb.SheetNames.find(n => { const r = sheetRows(wb.Sheets[n])[0]||[]; return r.some(h => normHeader(h)==='doituongbaohiem'); });
+    if(!wsName){ msgs.push(`${file.name}: không thấy sheet Detail / ChaoPhi – bỏ qua.`); continue; }
+    const guess = (file.name.match(/Theo dõi Đơn\s+(.+?)\s*-\s*Tổng hợp/i) || file.name.normalize('NFC').match(/Theo dõi Đơn\s+(.+?)\s*-\s*Tổng hợp/i) || [])[1] || file.name.replace(/\.[^.]+$/,'');
+    const kh = prompt(`Nhóm khách hàng cho file "${file.name}":`, guess);
+    if(!kh) continue;
+    const exist = DB.offers.filter(o => o.nhomKH === kh).length;
+    if(exist && !confirm(`Đã có ${exist} dòng của nhóm "${kh}". OK = XOÁ dữ liệu cũ của nhóm này và thay bằng file mới; Cancel = bỏ qua file.`)) continue;
+    if(exist){ const rm = new Set(DB.offers.filter(o=>o.nhomKH===kh).map(o=>o.id)); DB.offers = DB.offers.filter(o=>!rm.has(o.id)); DB.claims = DB.claims.filter(c=>!rm.has(c.offerId)); }
+    const rows = sheetRows(wb.Sheets[wsName]);
+    const hi = rows.findIndex(r => r.some(h => normHeader(h)==='doituongbaohiem'));
+    const hdr = rows[hi].map(h => HEADER_MAP[normHeader(h)] || null);
+    const hasStatusCol = hdr.includes('trangThai');
+    let n = 0, nc = 0;
+    for(const r of rows.slice(hi+1)){
+      const o = rowToOffer(r, hdr, kh);
+      if(!o.doiTuong || /^tổng/i.test(o.doiTuong) || !has(o.uy)) continue;
+      if(!hasStatusCol) o.trangThai = WIN;            // file chỉ theo dõi đơn đã cấp
+      DB.offers.push(o); n++;
+      const c = o._claim; delete o._claim;
+      if(c){ c.offerId = o.id; c.id = uid(); DB.claims.push(c); nc++; }
+    }
+    addO += n; addC += nc; msgs.push(`${file.name} → "${kh}": ${n} dòng chào phí, ${nc} dòng bồi thường.`);
+  }
+  save(); renderAll();
+  alert('Nhập dữ liệu xong.\n\n' + msgs.join('\n') + (addC ? '' : ''));
+}
+function rowToOffer(r, hdr, kh){
+  const o = {nhomKH: kh}; const c = {};
+  hdr.forEach((k,i) => {
+    if(!k) return; let v = r[i];
+    if(k.startsWith('c_')){ c[k.slice(2)] = v; return; }
+    switch(k){
+      case 'uy': { const n = parseInt(v,10); v = isNaN(n) ? '' : n; break; }
+      case 'tyLe': case 'payout': { v = v===''?null:parseNum(v); if(v!==null && v > 1) v = v/100; break; }
+      case 'tlp': v = v===''?null:parseNum(v); break;
+      case 'stbh': case 'phi': v = v===''?null:parseMoney(v); break;
+      case 'tuNgay': case 'denNgay': case 'ngayChao': v = parseDate(v); break;
+      case 'vaiTro': v = mapRole(v); break;
+      default: v = cellText(v);
+    }
+    o[k] = v;
+  });
+  if(!o.nhomKH) o.nhomKH = kh;
+  o.trangThai = STATUSES.includes(o.trangThai) ? o.trangThai : mapStatus(o.trangThai||'', o);
+  o.lhbh = LHBH.includes(o.lhbh) ? o.lhbh : (mapLHBH(o.lhbh) || o.lhbh || '');
+  if(!o.id) o.id = uid();
+  // dòng bồi thường gộp trong Detail cũ
+  const hasClaim = [c.nguyenNhan,c.dienGiai,c.tinhTrang,c.loss100,c.hsbt].some(v => has(v) && String(v).trim() !== '');
+  if(hasClaim){
+    const firstDate = v => { if(v instanceof Date || typeof v==='number') return parseDate(v); const m = String(v||'').match(/\d{1,2}\/\d{1,2}\/\d{4}/); return m ? parseDate(m[0]) : ''; };
+    const multi = String(c.ngayXR||'').includes('\n');
+    o._claim = { ngayXR:firstDate(c.ngayXR), ngayTB:firstDate(c.ngayTB), nguyenNhan:cellText(c.nguyenNhan), tinhTrang:mapClaimStatus(c.tinhTrang),
+      dienGiai: cellText(c.dienGiai) + (multi ? `\n[Nhiều vụ – ngày XR: ${String(c.ngayXR).replace(/\n/g,', ')}]` : ''),
+      loss100: has(c.loss100) ? parseMoney(c.loss100) : null, lossPTI: has(c.lossPTI) ? parseMoney(c.lossPTI) : null, hsbt: cellText(c.hsbt) };
+  }
+  return o;
+}
+
+/* =========================================================
+   MODAL & SỰ KIỆN
+   ========================================================= */
+function openModal(title, bodyHTML, buttons){
+  $('#modalTitle').textContent = title; $('#modalBody').innerHTML = bodyHTML;
+  const f = $('#modalFoot'); f.innerHTML = '';
+  for(const b of buttons){ const el = document.createElement('button'); el.textContent = b.label; if(b.cls) el.className = b.cls; el.onclick = b.act; f.appendChild(el); }
+  $('#modalBg').classList.add('open');
+  const first = $('#modalBody').querySelector('textarea,input'); if(first) setTimeout(()=>first.focus(), 30);
+}
+function closeModal(){ $('#modalBg').classList.remove('open'); }
+$('#modalX').onclick = closeModal;
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+function setTab(t){ UI.tab = t; saveUI(); document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab===t)); document.querySelectorAll('main section').forEach(s => s.classList.toggle('active', s.id==='tab-'+t)); }
+$('#gKH').onchange = e => { UI.kh = e.target.value; saveUI(); renderAll(); };
+$('#gUY').onchange = e => { UI.uy = e.target.value; saveUI(); renderAll(); };
+$('#gUnit').onchange = e => { UI.unit = +e.target.value; saveUI(); renderAll(); };
+$('#fStatus').onchange = e => { UI.fStatus = e.target.value; saveUI(); renderOffers(); };
+$('#fClaimStatus').onchange = e => { UI.fClaimStatus = e.target.value; saveUI(); renderClaims(); };
+$('#fSearch').oninput = renderOffers; $('#fClaimSearch').oninput = renderClaims;
+$('#btnTicket').onclick = openTicketModal;
+$('#btnAddOffer').onclick = () => openOfferForm(null);
+$('#btnAddClaim').onclick = () => openClaimForm(null);
+$('#btnExport').onclick = exportExcel;
+$('#btnImport').onclick = () => $('#fileImport').click();
+$('#fileImport').onchange = e => { const fs = [...e.target.files]; e.target.value=''; if(fs.length) importExcel(fs).catch(err => alert('Lỗi nhập file: ' + err.message)); };
+$('#btnMore').onclick = () => openModal('Khác', `
+  <p>Dữ liệu được lưu <b>trong trình duyệt của máy này</b> (không gửi lên Internet/GitHub). Hãy <b>Xuất Excel</b> định kỳ để sao lưu hoặc gửi cho đồng nghiệp; người nhận dùng <b>Nhập Excel</b> để nạp lại.</p>
+  <p class="small muted">Hiện có ${DB.offers.length} dòng chào phí, ${DB.claims.length} vụ bồi thường.</p>`,
+  [{label:'Xoá toàn bộ dữ liệu', cls:'danger', act:() => { if(confirm('Xoá TOÀN BỘ dữ liệu trên máy này? Hãy chắc chắn đã Xuất Excel sao lưu.') && confirm('Xác nhận lần 2: xoá vĩnh viễn?')){ DB = {offers:[], claims:[]}; save(); closeModal(); renderAll(); } }},
+   {label:'Đóng', cls:'primary', act:closeModal}]);
+
+load(); setTab(UI.tab || 'offers'); renderAll();
+</script>
+</body>
+</html>

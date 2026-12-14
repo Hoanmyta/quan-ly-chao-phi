@@ -1,0 +1,10 @@
+# Không đưa dữ liệu khách hàng lên GitHub
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+*.pdf
+*.doc
+*.docx
+Input/
+~$*
