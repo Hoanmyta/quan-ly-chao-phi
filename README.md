@@ -10,7 +10,7 @@ Mở trực tiếp trên trình duyệt; không cần cài đặt và không c�
 |---|---|
 | **1. Chào phí & Cấp đơn** | Danh sách bản chào: STBH, TLP, Phí 100%, % tham gia, Phí PTI, L/F, MKT, Payout. Có thể đổi **trạng thái** ngay trên bảng (Đang chào → PTI đã duyệt → Đã cấp đơn / Fail / Không chào nữa), ghi **lý do Win/Fail** và **số HĐ**. Nút **＋ Thêm từ Ticket** đọc ticket để tự điền. |
 | **2. Bồi thường** | Mỗi vụ tổn thất là 1 dòng gắn với 1 đơn đã cấp: ngày XR/TB, nguyên nhân, diễn giải, Ước/Paid/Từ chối, Loss 100%, số HSBT. **Loss PTI = Loss 100% × % tham gia** (tự tính, có thể nhập tay để ghi đè). |
-| **3. Tổng quan** | Thẻ KPI, biểu đồ Phí PTI so với BT PTI theo UY, bảng xu hướng UY (win rate, phí, BT paid/ước, **LR**, tăng trưởng), và phân tích theo Nhóm KH, Nhóm dự án, LHBH, Leader/Follow, lý do Win/Fail, chi tiết từng dự án. |
+| **3. Tổng quan** | Thẻ KPI (gồm số dự án **sắp hết hạn ≤ 60 ngày**), biểu đồ Phí PTI so với BT PTI theo UY, bảng xu hướng UY (win rate, phí, BT paid/ước, **LR**, tăng trưởng). Bảng theo Nhóm KH / Nhóm dự án / LHBH / Leader-Follow: **bấm ▸ để xổ danh sách dự án** trong nhóm, bấm tên dự án để nhảy tới chi tiết. Bảng **Chi tiết theo dự án**: hiệu lực, tình trạng hiệu lực (còn bao nhiêu ngày / hết hạn), STBH, % tham gia, phí, BT, LR; lọc theo tình trạng hiệu lực, tìm kiếm, sắp xếp; bấm ▸ để xem từng dòng đơn (LHBH × UY: số HĐ, thời hạn BH, STBH PTI, TLP, payout, MKT…) và từng vụ bồi thường. Ngoài ra có bảng lý do Win/Fail. |
 
 Bộ lọc **Nhóm KH**, **Năm UY** và **Đơn vị (VNĐ/Triệu/Tỷ)** trên thanh tiêu đề áp dụng cho cả 3 màn hình.
 

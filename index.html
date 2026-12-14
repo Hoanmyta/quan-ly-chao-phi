@@ -55,6 +55,15 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 td.wrap{white-space:normal;min-width:180px;max-width:320px}
 tr:hover td{background:#fafcff}
 tr.total td{font-weight:600;background:#f7f9fc}
+.ph{display:flex;align-items:center;gap:10px;margin-bottom:8px}.ph h3{margin:0;flex:1}.xa{display:flex;gap:4px}
+table.grp tr.g{cursor:pointer}table.grp tr.g td:first-child{font-weight:600}
+.tg{display:inline-block;width:14px;color:var(--brand)}
+tr.child td{background:#fbfcfe;font-size:12px}tr.child td:first-child{padding-left:26px}
+tr.p{cursor:pointer}tr.pd>td{background:#f6f9fd;padding:8px 10px 12px 28px}
+table.inner{background:#fff;border:1px solid var(--line);border-radius:6px;font-size:12px}table.inner th{position:static;background:#eef3fa}
+.pdbox{position:sticky;left:28px;max-width:calc(100vw - 110px)}
+.pdbox table.inner td.wrap{min-width:240px;max-width:420px}
+.subh{font-size:12px;font-weight:600;color:var(--text-2);margin:8px 0 4px}
 .badge{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
 .b-good{color:var(--good);background:var(--good-bg)} .b-warn{color:var(--warn);background:var(--warn-bg)}
 .b-bad{color:var(--bad);background:var(--bad-bg)} .b-info{color:var(--info);background:var(--info-bg)} .b-mute{color:var(--mute);background:var(--mute-bg)}
@@ -145,14 +154,26 @@ select.status{font-size:12px;padding:2px 4px}
     <div class="panel"><h3>Xu hướng theo năm UY</h3><div class="tablewrap" style="max-height:none"><table id="ovUY"></table></div>
       <p class="note">LR = Tổng BT PTI (Paid + Ước) / Phí PTI của đơn đã cấp. Win rate = Đã cấp đơn / (Đã cấp đơn + Fail + Không chào nữa). Năm UY chưa kết thúc: tổn thất chưa báo đủ, LR chưa phản ánh đầy đủ.</p></div>
     <div class="grid2">
-      <div class="panel"><h3>Theo Nhóm khách hàng</h3><div class="tablewrap" style="max-height:none"><table id="ovKH"></table></div></div>
-      <div class="panel"><h3>Theo Nhóm dự án</h3><div class="tablewrap" style="max-height:none"><table id="ovNhom"></table></div></div>
-      <div class="panel"><h3>Theo loại hình (LHBH)</h3><div class="tablewrap" style="max-height:none"><table id="ovLH"></table></div></div>
-      <div class="panel"><h3>Theo vai trò PTI (Leader / Follow)</h3><div class="tablewrap" style="max-height:none"><table id="ovRole"></table></div></div>
+      <div class="panel"><div class="ph"><h3>Theo Nhóm khách hàng</h3><span class="xa"><button class="sm" data-expand="#ovKH">▾ Mở tất cả</button><button class="sm" data-collapse="#ovKH">▸ Thu gọn</button></span></div><div class="tablewrap" style="max-height:none"><table id="ovKH" class="grp"></table></div></div>
+      <div class="panel"><div class="ph"><h3>Theo Nhóm dự án</h3><span class="xa"><button class="sm" data-expand="#ovNhom">▾ Mở tất cả</button><button class="sm" data-collapse="#ovNhom">▸ Thu gọn</button></span></div><div class="tablewrap" style="max-height:none"><table id="ovNhom" class="grp"></table></div></div>
+      <div class="panel"><div class="ph"><h3>Theo loại hình (LHBH)</h3><span class="xa"><button class="sm" data-expand="#ovLH">▾ Mở tất cả</button><button class="sm" data-collapse="#ovLH">▸ Thu gọn</button></span></div><div class="tablewrap" style="max-height:none"><table id="ovLH" class="grp"></table></div></div>
+      <div class="panel"><div class="ph"><h3>Theo vai trò PTI (Leader / Follow)</h3><span class="xa"><button class="sm" data-expand="#ovRole">▾ Mở tất cả</button><button class="sm" data-collapse="#ovRole">▸ Thu gọn</button></span></div><div class="tablewrap" style="max-height:none"><table id="ovRole" class="grp"></table></div></div>
     </div>
+    <p class="note small muted" style="margin:-6px 0 14px">Bấm vào một dòng nhóm (▸) để xổ danh sách dự án trong nhóm; bấm tên dự án để xem chi tiết ở bảng "Chi tiết theo dự án" bên dưới.</p>
     <div class="panel"><h3>Lý do Win / Fail</h3><div class="tablewrap" style="max-height:340px"><table id="ovReason"></table></div></div>
-    <div class="panel"><h3>Chi tiết theo dự án (đơn đã cấp)</h3><div class="tablewrap"><table id="ovProj"></table></div>
-      <p class="note">LR 100% đơn = Tổng BT 100% / Phí 100%. LR PTI = BT PTI / Phí PTI.</p></div>
+    <div class="panel" id="projPanel">
+      <div class="ph"><h3>Chi tiết theo dự án</h3><span class="small muted" id="projSummary"></span></div>
+      <div class="toolbar">
+        <input id="pSearch" placeholder="Tìm dự án, NĐBH, số HĐ, mã Ilead…" style="width:260px">
+        <select id="pScope"><option value="win">Chỉ đơn đã cấp</option><option value="all">Tất cả bản chào</option></select>
+        <select id="pEff"><option value="">Mọi tình trạng hiệu lực</option><option value="active">Đang hiệu lực</option><option value="soon">Sắp hết hạn (≤ 60 ngày)</option><option value="expired">Đã hết hạn</option><option value="future">Chưa hiệu lực</option></select>
+        <select id="pSort"><option value="phiPTI">Sắp xếp: Phí PTI ↓</option><option value="lr">LR PTI ↓</option><option value="end">Ngày hết hạn ↑</option><option value="name">Tên dự án A→Z</option></select>
+        <span class="grow"></span>
+        <button class="sm" id="pExpand">▾ Mở tất cả</button><button class="sm" id="pCollapse">▸ Thu gọn</button>
+      </div>
+      <div class="tablewrap" style="max-height:80vh"><table id="ovProj"></table></div>
+      <p class="note">Dòng dự án: hiệu lực, STBH và % tham gia lấy theo <b>năm UY gần nhất</b>; phí, bồi thường và LR cộng dồn theo bộ lọc Nhóm KH / UY. Bấm ▸ để xem từng dòng đơn (LHBH × UY) và từng vụ bồi thường. LR 100% đơn = Tổng BT 100% / Phí 100%; LR PTI = BT PTI / Phí PTI.</p>
+    </div>
   </section>
 </main>
 
@@ -734,11 +755,133 @@ function groupTable(sel, rows, keyFn, label, {order, nameFn} = {}){
   const g = groupBy(rows, keyFn); let keys = [...g.keys()];
   if(order) keys.sort((a,b)=> (order.indexOf(a)+1||99) - (order.indexOf(b)+1||99)); else keys.sort((a,b) => agg(g.get(b)).phiPTI - agg(g.get(a)).phiPTI);
   const tot = agg(rows);
-  const tr = (name, a, cls='') => `<tr class="${cls}"><td>${esc(name)}</td><td class="num">${a.n}</td><td class="num">${a.win}</td><td class="num">${a.lost}</td><td class="num">${fmtPct(a.winRate,0)}</td>
-    <td class="num">${fmtMoney(a.phiPTI)}</td><td class="num">${fmtMoney(a.bt)}</td><td>${lrBadge(a.lr)}</td><td class="num">${tot.phiPTI?fmtPct(a.phiPTI/tot.phiPTI,0):'–'}</td></tr>`;
+  GROUP_KEYS[sel] = keys;
+  const cells = a => `<td class="num">${a.n}</td><td class="num">${a.win}</td><td class="num">${a.lost}</td><td class="num">${fmtPct(a.winRate,0)}</td>
+    <td class="num">${fmtMoney(a.phiPTI)}</td><td class="num">${fmtMoney(a.bt)}</td><td>${lrBadge(a.lr)}</td><td class="num">${tot.phiPTI?fmtPct(a.phiPTI/tot.phiPTI,0):'–'}</td>`;
+  const body = keys.map(k => {
+    const id = sel + '|' + k, open = OPEN_GROUPS.has(id), projs = projectsOf(g.get(k));
+    let h = `<tr class="g" data-grp="${esc(id)}"><td><span class="tg">${open?'▾':'▸'}</span>${esc(nameFn ? nameFn(k) : (k || '(chưa phân loại)'))} <span class="small muted" style="font-weight:400">· ${projs.length} dự án</span></td>${cells(agg(g.get(k)))}</tr>`;
+    if(open) h += projs.map(p => {
+      const sub = [label === 'Nhóm KH' ? p.rows[0].nhom : p.kh, 'UY ' + p.uys.join(', '), p.lhbh.join(', ')].filter(Boolean).join(' · ');
+      return `<tr class="child"><td class="wrap"><a href="#" data-proj="${esc(p.key)}">${esc(p.name)}</a><div class="muted">${esc(sub)}</div></td>${cells(p.a)}</tr>`;
+    }).join('');
+    return h;
+  }).join('');
   $(sel).innerHTML = `<thead><tr><th>${label}</th><th class="num">Bản chào</th><th class="num">Win</th><th class="num">Fail</th><th class="num">Win rate</th><th class="num">Phí PTI</th><th class="num">BT PTI</th><th>LR</th><th class="num">Cơ cấu</th></tr></thead><tbody>`
-    + keys.map(k => tr(nameFn ? nameFn(k) : (k || '(chưa phân loại)'), agg(g.get(k)))).join('') + tr('Tổng cộng', tot, 'total') + '</tbody>';
+    + body + `<tr class="total"><td>Tổng cộng</td>${cells(tot)}</tr></tbody>`;
 }
+const OPEN_GROUPS = new Set(), GROUP_KEYS = {};
+const PV = {open:new Set(), q:'', scope:'win', eff:'', sort:'phiPTI'};
+const projKey = o => o.nhomKH + '|' + noAccent(o.doiTuong || '').replace(/\s+/g,' ').trim();
+const isoOK = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
+/** Gom các dòng đơn thành dự án (Nhóm KH + Đối tượng) */
+function projectsOf(rows){
+  return [...groupBy(rows, projKey).entries()].map(([key, v]) => {
+    const uys = [...new Set(v.map(o => o.uy).filter(has))].sort((a,b)=>b-a);
+    const lastUY = uys[0];
+    const latest = v.filter(o => o.uy === lastUY);
+    // dòng có ngày hết hạn muộn nhất (ưu tiên đơn đã cấp)
+    const pool = v.filter(o => o.trangThai === WIN && isoOK(o.denNgay)); const cand = (pool.length ? pool : v.filter(o => isoOK(o.denNgay)));
+    const last = cand.sort((a,b) => b.denNgay.localeCompare(a.denNgay))[0] || latest[0];
+    const stbhBy = {}; latest.forEach(o => { if(has(o.stbh)) stbhBy[o.lhbh||'?'] = Math.max(stbhBy[o.lhbh||'?']||0, o.stbh); });
+    const tls = [...new Set(latest.map(o => o.tyLe).filter(has))].sort((a,b)=>a-b);
+    return { key, name: v[0].doiTuong || '(chưa đặt tên)', kh: v[0].nhomKH, rows: v, a: agg(v), uys, lastUY, last, eff: effStatus(last),
+      lhbh: [...new Set(v.map(o => o.lhbh).filter(Boolean))], roles: [...new Set(v.map(o => o.vaiTro).filter(Boolean))].join(' + '),
+      stbh: Object.values(stbhBy).reduce((s,x)=>s+x,0) || null, tyLe: tls, ndbh: v.map(o=>o.tenNDBH).find(Boolean) || '',
+      nClaim: v.reduce((s,o)=>s+claimsOf(o).length,0) };
+  }).sort((x,y) => y.a.phiPTI - x.a.phiPTI || y.a.phiChao - x.a.phiChao);
+}
+/** Tình trạng hiệu lực so với hôm nay */
+function effStatus(o){
+  if(!o || !isoOK(o.denNgay)) return {code:'na', label:'–', cls:'b-mute', days:null};
+  const today = new Date(); today.setHours(0,0,0,0);
+  const end = new Date(o.denNgay + 'T00:00:00'), d = Math.round((end - today) / 864e5);
+  if(isoOK(o.tuNgay) && new Date(o.tuNgay + 'T00:00:00') > today) return {code:'future', label:'◷ Chưa hiệu lực', cls:'b-info', days:d};
+  if(d < 0) return {code:'expired', label:`Hết hạn ${fmtInt(-d)} ngày`, cls:'b-mute', days:d};
+  if(d <= 60) return {code:'soon', label:`⚠ Còn ${d} ngày`, cls:'b-warn', days:d};
+  return {code:'active', label:`✓ Còn ${fmtInt(d)} ngày`, cls:'b-good', days:d};
+}
+const termDays = o => isoOK(o.tuNgay) && isoOK(o.denNgay) ? Math.round((new Date(o.denNgay) - new Date(o.tuNgay)) / 864e5) : null;
+const period = o => o && (o.tuNgay || o.denNgay) ? `${fmtDate(o.tuNgay)} → ${fmtDate(o.denNgay)}` : '';
+
+function renderProjects(){
+  let rows = DB.offers.filter(o => inScope(o));
+  if(PV.scope === 'win') rows = rows.filter(o => o.trangThai === WIN);
+  const q = noAccent(PV.q.trim());
+  let pr = projectsOf(rows);
+  const soonAll = pr.filter(p => p.eff.code === 'soon').length;
+  pr = pr.filter(p => (!PV.eff || p.eff.code === PV.eff) &&
+    (!q || noAccent([p.name, p.kh, p.ndbh, ...p.rows.map(o => [o.soHD, o.maIlead, o.nhom].join(' '))].join(' ')).includes(q)));
+  if(PV.sort === 'lr') pr.sort((a,b) => (b.a.lr ?? -1) - (a.a.lr ?? -1));
+  if(PV.sort === 'end') pr.sort((a,b) => (a.last && isoOK(a.last.denNgay) ? a.last.denNgay : '9999').localeCompare(b.last && isoOK(b.last.denNgay) ? b.last.denNgay : '9999'));
+  if(PV.sort === 'name') pr.sort((a,b) => a.name.localeCompare(b.name, 'vi'));
+  $('#projSummary').innerHTML = `${pr.length} dự án` + (soonAll ? ` · <span class="badge b-warn">⚠ ${soonAll} sắp hết hạn ≤ 60 ngày</span>` : '');
+  if(!pr.length){ $('#ovProj').innerHTML = '<tr><td class="empty">Không có dự án nào theo bộ lọc.</td></tr>'; return; }
+  const COLS = 19;
+  const head = `<tr><th></th><th>Dự án / Đối tượng</th><th>Nhóm KH</th><th>Nhóm dự án</th><th>LHBH</th><th>Vai trò</th><th class="num">% TG</th><th>Năm UY</th>
+    <th>Hiệu lực (UY gần nhất)</th><th>Tình trạng HL</th><th class="num">STBH 100%</th><th class="num">Phí 100%</th><th class="num">Phí PTI</th>
+    <th class="num">Số vụ</th><th class="num">BT 100%</th><th class="num">BT PTI</th><th class="num">LR 100%</th><th>LR PTI</th><th class="num">Số dòng</th></tr>`;
+  const body = pr.map(p => {
+    const open = PV.open.has(p.key);
+    const tl = p.tyLe.length ? p.tyLe.map(x => fmtPct(x,0)).join(' / ') : '';
+    let h = `<tr class="p" data-pkey="${esc(p.key)}"><td><span class="tg">${open?'▾':'▸'}</span></td>
+      <td class="wrap"><b>${esc(p.name)}</b>${p.ndbh ? `<div class="small muted">${esc(p.ndbh)}</div>` : ''}</td>
+      <td>${esc(p.kh)}</td><td>${esc(p.rows[0].nhom)}</td><td>${esc(p.lhbh.join(', '))}</td><td>${esc(p.roles)}</td><td class="num">${tl}</td>
+      <td>${esc(p.uys.join(', '))}</td><td class="small">${period(p.last)}</td><td><span class="badge ${p.eff.cls}">${esc(p.eff.label)}</span></td>
+      <td class="num">${fmtMoney(p.stbh)}</td><td class="num">${fmtMoney(PV.scope==='win' ? p.a.phi100 : p.a.phiChao)}</td><td class="num">${fmtMoney(p.a.phiPTI)}</td>
+      <td class="num">${p.nClaim || ''}</td><td class="num">${fmtMoney(p.a.bt100)}</td><td class="num">${fmtMoney(p.a.bt)}</td><td class="num">${fmtPct(p.a.lr100)}</td><td>${lrBadge(p.a.lr)}</td><td class="num">${p.rows.length}</td></tr>`;
+    if(open) h += `<tr class="pd"><td colspan="${COLS}"><div class="pdbox">${projectDetail(p)}</div></td></tr>`;
+    return h;
+  }).join('');
+  const T = agg(rows.filter(o => pr.some(p => p.key === projKey(o))));
+  $('#ovProj').innerHTML = `<thead>${head}</thead><tbody>${body}<tr class="total"><td></td><td colspan="9">Tổng (${pr.length} dự án)</td><td></td>
+    <td class="num">${fmtMoney(PV.scope==='win' ? T.phi100 : T.phiChao)}</td><td class="num">${fmtMoney(T.phiPTI)}</td><td class="num">${T.nClaim||''}</td><td class="num">${fmtMoney(T.bt100)}</td><td class="num">${fmtMoney(T.bt)}</td><td class="num">${fmtPct(T.lr100)}</td><td>${lrBadge(T.lr)}</td><td class="num">${T.n}</td></tr></tbody>`;
+}
+/** Bảng con: từng dòng đơn (LHBH × UY) + từng vụ bồi thường */
+function projectDetail(p){
+  const lines = p.rows.slice().sort((a,b) => (+b.uy||0) - (+a.uy||0) || String(a.lhbh).localeCompare(String(b.lhbh)));
+  const lr = lines.map(o => {
+    const cs = claimsOf(o), bt = cs.reduce((s,c) => s + claimPTI(c,o), 0), pp = phiPTI(o), e = effStatus(o);
+    return `<tr><td><b>${esc(o.uy)}</b></td><td>${esc(o.lhbh)}</td><td>${statusBadge(o.trangThai)}</td><td>${esc(o.vaiTro)}</td>
+      <td class="small">${esc(o.soHD)}${o.maIlead ? `<div class="muted">${esc(o.maIlead)}</div>` : ''}</td>
+      <td class="small">${period(o)}${o.loaiHD ? `<div class="muted">${esc(o.loaiHD)}${o.hdCu ? ' · HĐ cũ ' + esc(o.hdCu) : ''}</div>` : ''}</td>
+      <td class="num">${termDays(o) ?? ''}</td><td><span class="badge ${e.cls}">${esc(e.label)}</span></td>
+      <td class="num">${fmtMoney(o.stbh)}</td><td class="num">${has(o.tyLe) ? fmtPct(o.tyLe,0) : ''}</td><td class="num">${has(o.stbh) && has(o.tyLe) ? fmtMoney(o.stbh*o.tyLe) : ''}</td>
+      <td class="num">${has(o.tlp) ? fmtNumRaw(o.tlp) : ''}</td><td class="num">${fmtMoney(o.phi)}</td><td class="num">${o.tyLe ? fmtMoney(pp) : ''}</td>
+      <td class="num">${has(o.payout) ? fmtPct(o.payout,1) : ''}</td>
+      <td class="num">${cs.length || ''}</td><td class="num">${cs.length ? fmtMoney(bt) : ''}</td><td>${o.trangThai === WIN && pp ? lrBadge(bt/pp) : ''}</td><td class="wrap">${esc(o.mkt).replace(/\n/g,'<br>')}</td>
+      <td class="wrap">${esc(o.lyDo)}</td><td><button class="sm" data-edit="${o.id}">Sửa</button></td></tr>`;
+  }).join('');
+  let html = `<div class="subh">Các dòng đơn (${lines.length})</div><div style="overflow:auto"><table class="inner"><thead><tr><th>UY</th><th>LHBH</th><th>Trạng thái</th><th>L/F</th><th>Số HĐ / Ticket</th><th>Thời hạn bảo hiểm</th><th class="num">Số ngày</th><th>Tình trạng HL</th>
+    <th class="num">STBH 100%</th><th class="num">% TG</th><th class="num">STBH PTI</th><th class="num">TLP %</th><th class="num">Phí 100%</th><th class="num">Phí PTI</th><th class="num">Payout</th>
+    <th class="num">Số vụ</th><th class="num">BT PTI</th><th>LR PTI</th><th>MKT</th><th>Lý do / Ghi chú KQ</th><th></th></tr></thead><tbody>${lr}</tbody></table></div>`;
+  const cl = lines.flatMap(o => claimsOf(o).map(c => ({c, o}))).sort((a,b) => String(b.c.ngayXR||'').localeCompare(String(a.c.ngayXR||'')));
+  if(cl.length) html += `<div class="subh">Bồi thường (${cl.length} vụ)</div><div style="overflow:auto"><table class="inner"><thead><tr><th>UY</th><th>LHBH</th><th>Ngày XR</th><th>Ngày TB</th><th>Nguyên nhân</th><th>Diễn giải</th><th>Tình trạng</th><th class="num">Loss 100%</th><th class="num">Loss PTI</th><th>Số HSBT</th></tr></thead><tbody>` +
+    cl.map(({c,o}) => `<tr><td>${esc(o.uy)}</td><td>${esc(o.lhbh)}</td><td>${fmtDate(c.ngayXR)}</td><td>${fmtDate(c.ngayTB)}</td><td class="wrap">${esc(c.nguyenNhan)}</td><td class="wrap">${esc(c.dienGiai).replace(/\n/g,'<br>')}</td>
+      <td><span class="badge ${CLAIM_CLS[c.tinhTrang]||'b-mute'}">${esc(c.tinhTrang)}</span></td><td class="num">${fmtMoney(c.loss100)}</td><td class="num">${fmtMoney(claimPTI(c,o))}</td><td class="small wrap">${esc(c.hsbt)}</td></tr>`).join('') + '</tbody></table></div>';
+  return html;
+}
+/* Sự kiện màn hình Tổng quan */
+$('#tab-overview').addEventListener('click', e => {
+  const t = e.target;
+  if(t.dataset.expand){ (GROUP_KEYS[t.dataset.expand]||[]).forEach(k => OPEN_GROUPS.add(t.dataset.expand + '|' + k)); renderOverview(); return; }
+  if(t.dataset.collapse){ [...OPEN_GROUPS].filter(k => k.startsWith(t.dataset.collapse + '|')).forEach(k => OPEN_GROUPS.delete(k)); renderOverview(); return; }
+  if(t.dataset.edit){ openOfferForm(offerById(t.dataset.edit)); return; }
+  if(t.dataset.proj){ e.preventDefault();
+    PV.open.add(t.dataset.proj); PV.q = ''; PV.eff = ''; $('#pSearch').value = ''; $('#pEff').value = '';
+    renderProjects(); const row = document.querySelector(`#ovProj tr[data-pkey="${CSS.escape(t.dataset.proj)}"]`);
+    (row || $('#projPanel')).scrollIntoView({behavior:'smooth', block:'center'});
+    if(row){ row.style.outline = '2px solid var(--brand)'; setTimeout(() => row.style.outline = '', 1800); }
+    return; }
+  const g = t.closest('tr.g'); if(g){ const id = g.dataset.grp; OPEN_GROUPS.has(id) ? OPEN_GROUPS.delete(id) : OPEN_GROUPS.add(id); renderOverview(); return; }
+  const p = t.closest('tr.p'); if(p && !t.closest('a,button')){ const k = p.dataset.pkey; PV.open.has(k) ? PV.open.delete(k) : PV.open.add(k); renderProjects(); }
+});
+$('#pSearch').oninput = e => { PV.q = e.target.value; renderProjects(); };
+$('#pScope').onchange = e => { PV.scope = e.target.value; renderProjects(); };
+$('#pEff').onchange = e => { PV.eff = e.target.value; renderProjects(); };
+$('#pSort').onchange = e => { PV.sort = e.target.value; renderProjects(); };
+$('#pExpand').onclick = () => { document.querySelectorAll('#ovProj tr.p').forEach(r => PV.open.add(r.dataset.pkey)); renderProjects(); };
+$('#pCollapse').onclick = () => { PV.open.clear(); renderProjects(); };
 function renderOverview(){
   const rows = DB.offers.filter(o => inScope(o));
   const a = agg(rows);
@@ -749,6 +892,7 @@ function renderOverview(){
     [`Phí PTI (${unitLabel()})`, fmtMoney(a.phiPTI), `% tham gia BQ: ${fmtPct(a.tgbq)}`],
     [`BT PTI (${unitLabel()})`, fmtMoney(a.bt), `Paid ${fmtMoney(a.btPaid)} · Ước ${fmtMoney(a.btUoc)}`],
     ['LR PTI', a.lr===null?'–':fmtPct(a.lr), `LR 100% đơn: ${fmtPct(a.lr100)}`],
+    ['Sắp hết hạn ≤ 60 ngày', fmtInt(projectsOf(rows.filter(o=>o.trangThai===WIN)).filter(p=>p.eff.code==='soon').length), 'dự án cần chuẩn bị tái tục'],
   ].map(([k,v,s]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
 
   // Theo UY: chỉ lọc Nhóm KH (bỏ lọc UY) để thấy xu hướng
@@ -781,17 +925,7 @@ function renderOverview(){
     rr.map(x => `<tr><td>${statusBadge(x.w==='Win'?WIN:'Fail')}</td><td class="wrap">${esc(x.r||'(chưa ghi lý do)')}</td><td class="num">${x.n}</td><td class="num">${fmtMoney(x.phi)}</td></tr>`).join('') + '</tbody>'
     : '<tr><td class="empty">Chưa có bản chào nào có kết quả.</td></tr>';
 
-  // Theo dự án
-  const iss = rows.filter(o => o.trangThai === WIN);
-  const gP = groupBy(iss, o => o.nhomKH + '|' + (o.doiTuong||'').trim());
-  const pr = [...gP.entries()].map(([k,v]) => { const x = agg(v); const roles = [...new Set(v.map(o=>o.vaiTro).filter(Boolean))].join(' + ');
-    return {kh:v[0].nhomKH, name:v[0].doiTuong, nhom:v[0].nhom, roles, lh:[...new Set(v.map(o=>o.lhbh).filter(Boolean))].join(', '), x}; })
-    .sort((a,b) => b.x.phiPTI - a.x.phiPTI);
-  $('#ovProj').innerHTML = pr.length ? `<thead><tr><th>Dự án / Đối tượng</th><th>Nhóm KH</th><th>Nhóm dự án</th><th>LHBH</th><th>Vai trò</th><th class="num">Số dòng</th><th class="num">Phí 100%</th><th class="num">Phí PTI</th>
-    <th class="num">BT 100%</th><th class="num">BT PTI</th><th class="num">LR 100% đơn</th><th>LR PTI</th></tr></thead><tbody>` +
-    pr.map(p => `<tr><td class="wrap">${esc(p.name)}</td><td>${esc(p.kh)}</td><td>${esc(p.nhom)}</td><td>${esc(p.lh)}</td><td>${esc(p.roles)}</td><td class="num">${p.x.nIss}</td><td class="num">${fmtMoney(p.x.phi100)}</td><td class="num">${fmtMoney(p.x.phiPTI)}</td>
-      <td class="num">${fmtMoney(p.x.bt100)}</td><td class="num">${fmtMoney(p.x.bt)}</td><td class="num">${fmtPct(p.x.lr100)}</td><td>${lrBadge(p.x.lr)}</td></tr>`).join('') + '</tbody>'
-    : '<tr><td class="empty">Chưa có đơn đã cấp.</td></tr>';
+  renderProjects();
 }
 
 /** Biểu đồ cột nhóm: Phí PTI vs BT PTI theo UY (một trục, cùng đơn vị tiền) */
