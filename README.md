@@ -9,15 +9,15 @@ Mở trực tiếp trên trình duyệt; không cần cài đặt và không c�
 | Màn hình | Nội dung |
 |---|---|
 | **1. Chào phí & Cấp đơn** | Danh sách bản chào: STBH, TLP, Phí 100%, % tham gia, Phí PTI, L/F, MKT, Payout. Có thể đổi **trạng thái** ngay trên bảng (Đang chào → PTI đã duyệt → Đã cấp đơn / Fail / Không chào nữa), ghi **lý do Win/Fail** và **số HĐ**. Nút **＋ Thêm từ Ticket** đọc ticket để tự điền. |
-| **2. Bồi thường** | Mỗi vụ tổn thất là 1 dòng gắn với 1 đơn đã cấp: ngày XR/TB, nguyên nhân, diễn giải, Ước/Paid/Từ chối, Loss 100%, số HSBT. **Loss PTI = Loss 100% × % tham gia** (tự tính, có thể nhập tay để ghi đè). |
+| **2. Bồi thường** | Mỗi vụ tổn thất là 1 dòng gắn với 1 đơn đã cấp. Nút **⬆ Nhập file BT hệ thống (DGQ / TCK)** nạp tự động từ báo cáo bồi thường toàn PTI (xem mục dưới). Bảng có các cột **UY hợp đồng** (năm bắt đầu hiệu lực), ngày XR/TB, nguyên nhân, diễn giải, tình trạng, **% PTI**, Loss 100%, **BT PTI**, **Phí GĐ PTI**, **BT + GĐ PTI**, số HSBT, nguồn. **Mỗi cột có nút ▾** để lọc kiểu Excel (chọn giá trị / khoảng ngày / khoảng số) và sắp xếp. Vụ nhập tay: BT PTI = Loss 100% × % PTI (có thể nhập tay để ghi đè). |
 | **3. Tổng quan** | Thẻ KPI (gồm số dự án **sắp hết hạn ≤ 60 ngày**), biểu đồ Phí PTI so với BT PTI theo UY, bảng xu hướng UY (win rate, phí, BT paid/ước, **LR**, tăng trưởng). Bảng theo Nhóm KH / Nhóm dự án / LHBH / Leader-Follow: **bấm ▸ để xổ danh sách dự án** trong nhóm, bấm tên dự án để nhảy tới chi tiết. Bảng **Chi tiết theo dự án**: hiệu lực, tình trạng hiệu lực (còn bao nhiêu ngày / hết hạn), STBH, % tham gia, phí, BT, LR; lọc theo tình trạng hiệu lực, tìm kiếm, sắp xếp; bấm ▸ để xem từng dòng đơn (LHBH × UY: số HĐ, thời hạn BH, STBH PTI, TLP, payout, MKT…) và từng vụ bồi thường. Ngoài ra có bảng lý do Win/Fail. |
 
 Bộ lọc **Nhóm KH**, **Năm UY** và **Đơn vị (VNĐ/Triệu/Tỷ)** trên thanh tiêu đề áp dụng cho cả 3 màn hình.
 
 ### Công thức
 - Phí PTI = Phí 100% chưa VAT × Tỷ lệ tham gia
-- **LR PTI = (BT PTI Paid + BT PTI Ước) / Phí PTI**, chỉ tính trên các đơn **Đã cấp đơn** (vụ "Từ chối" tính bằng 0)
-- LR 100% đơn = Tổng Loss 100% / Phí 100%
+- **LR PTI = (BT PTI Paid + BT PTI Ước + Phí giám định PTI) / Phí PTI**, chỉ tính trên các đơn **Đã cấp đơn** (vụ "Từ chối" tính BT bằng 0)
+- LR 100% đơn = (BT + GĐ quy về 100%) / Phí 100%
 - Win rate = Đã cấp đơn / (Đã cấp đơn + Fail + Không chào nữa)
 - Màu LR: xanh khi < 60%, cam khi ≥ 60%, đỏ khi ≥ 100%
 
@@ -30,9 +30,25 @@ Bộ lọc **Nhóm KH**, **Năm UY** và **Đơn vị (VNĐ/Triệu/Tỷ)** trê
 3. Các trường tự điền được tô vàng. Hãy kiểm tra lại rồi bấm **Lưu**. Nếu mã ticket đã có trong dữ liệu, công cụ hỏi bạn có muốn cập nhật dòng cũ không.
 4. Nhóm KH và Nhóm dự án được đoán từ dữ liệu đã có (theo MST/tên NĐBH/tên tập đoàn); nếu chưa đoán được thì chọn tay.
 
+## Nhập file bồi thường hệ thống (DGQ / TCK)
+Dùng file báo cáo bồi thường toàn PTI, sheet `Table`, có các cột `SO_HS`, `SO_GCN`, `TIEN_U`…:
+- **DGQ** (đã giải quyết) là **lũy kế từ đầu năm**. Tiền ghi nhận là **Paid**. Với năm cũ, chỉ cần file **DGQ T12** của năm đó.
+- **TCK** (tồn chưa giải quyết) là số dư tại cuối kỳ. Tiền ghi nhận là **Ước**.
+- Kỳ của file lấy từ tên file (ví dụ `DGQ T11.2026.xlsx` là kỳ 2026-11). Có thể chọn nhiều file, nhiều năm cùng lúc và theo thứ tự bất kỳ. Nhập lại một file không làm nhân đôi số tiền.
+
+Cách công cụ xử lý:
+1. **Chỉ lấy BP KHL**: dòng có `DIM_DVI_000 = "000-KHL"`, hoặc số HĐ chứa `000-BKD`, hoặc MA_DVI 000 thuộc phòng BKD. Sau đó **cộng mọi dòng cùng số HSBT ở mọi đơn vị**, vì đồng bảo hiểm nội bộ chia tiền cho các đơn vị 0002, 025, 033…
+2. **Tiền**: BT PTI = `TIEN_U`. Phí GĐ PTI = `TIEN_G` (DGQ) hoặc `TIEN_GDU` (TCK). Loss 100% = BT PTI / `TL_PTI`. Vụ DGQ có tiền 0 vẫn để tình trạng Paid 0 đồng. Chữ font TCVN3 (ABC) được tự chuyển sang Unicode.
+3. **Paid theo từng năm**: mỗi năm lấy file DGQ có kỳ mới nhất, rồi cộng các năm lại. Vụ còn trong file TCK mới nhất có tình trạng *Ước*, số tiền = phần đã trả + phần ước còn lại.
+4. **Cần kiểm tra**: vụ Ước có trong file TCK cũ nhưng không còn trong file TCK mới nhất, và chưa thấy trong DGQ, sẽ được gắn cờ **⚠ Cần kiểm tra** (vẫn tính theo số ước cũ). Khi nhập file DGQ của kỳ đó, vụ tự chuyển sang Paid.
+5. **Khớp với dòng đơn** theo **Số HĐ** (`SO_GCN` = cột *Số hợp đồng* của dòng đơn). Vụ không khớp vào **danh sách chờ gán** (nút **⚠ Chờ gán đơn**): chọn dòng đơn cho từng số HĐ rồi bấm *Gán*. Công cụ nhớ cách gán này cho các lần nhập sau. Nút *Bỏ qua* dùng cho số HĐ không cần theo dõi.
+6. **Vụ đã nhập tay trùng số HSBT**: số tiền, tình trạng và ngày bị ghi đè theo hệ thống. Diễn giải đã nhập vẫn được giữ.
+
+Có thể nạp DGQ/TCK bằng nút **⬆ Nhập Excel** ở thanh tiêu đề, vì công cụ tự nhận ra loại file.
+
 ## Lưu trữ & chia sẻ dữ liệu
 - Dữ liệu chỉ lưu **trong trình duyệt của máy đang dùng** (localStorage). Công cụ không gửi dữ liệu lên GitHub hay Internet.
-- **⬇ Xuất Excel**: tạo file `QuanLyChaoPhi_YYYYMMDD.xlsx` gồm 3 sheet `ChaoPhi`, `BoiThuong`, `TongHop_KH_UY`. Dùng file này để sao lưu hoặc gửi cho đồng nghiệp.
+- **⬇ Xuất Excel**: tạo file `QuanLyChaoPhi_YYYYMMDD.xlsx` gồm các sheet `ChaoPhi`, `BoiThuong`, `TongHop_KH_UY` và `Meta`. Sheet `Meta` cùng cột JSON trong `BoiThuong` giữ dữ liệu hệ thống để khôi phục đầy đủ; không sửa tay 2 phần này. Dùng file này để sao lưu hoặc gửi cho đồng nghiệp.
 - **⬆ Nhập Excel**: nhận 2 loại file:
   - file đã xuất từ công cụ (khi trùng ID, dòng trong file sẽ ghi đè dòng hiện có);
   - **file theo dõi cũ** có sheet `Detail` (ví dụ *Theo dõi Đơn BIM Group - Tổng hợp.xlsx*). Công cụ hỏi tên Nhóm KH (tự gợi ý từ tên file), rồi chuyển cột bồi thường trong Detail thành dòng bồi thường. Dòng có nhiều vụ gộp trong 1 ô được giữ nguyên diễn giải.
